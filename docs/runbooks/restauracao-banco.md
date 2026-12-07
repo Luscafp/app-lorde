@@ -31,12 +31,12 @@ aws s3 cp s3://atletica-backups/prod/atletica-prod-AAAA-MM-DDTHHMMZ.dump.age .
 
 ## 2. Criar um Postgres novo (até 30 min)
 
-1. No Neon, crie um projeto (ou banco) novo de produção, major 16 (a mesma do backup). **Não apague o banco antigo**: ele fica para investigação por 7 dias.
+1. No Neon, crie um projeto (ou banco) novo de produção, major 18 (a mesma do backup). **Não apague o banco antigo**: ele fica para investigação por 7 dias.
 2. Copie a _connection string_ direta (host sem `-pooler`) do banco novo.
 
 ## 3. Restaurar o dump (até 1 h)
 
-Num computador confiável, com `pg_restore`/`psql` 16 e `age` (ou o contêiner de `scripts/backup/README.md`), a partir da raiz do repositório na `main`:
+Num computador confiável, com `pg_restore`/`psql` 18 e `age`, a partir da raiz do repositório na `main`:
 
 ```bash
 export DATABASE_URL='<connection string direta do banco novo>'

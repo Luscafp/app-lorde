@@ -71,7 +71,7 @@ jobs:
     timeout-minutes: 10
     services:
       postgres:
-        image: postgres:16
+        image: postgres:18
         env:
           POSTGRES_USER: atletica
           POSTGRES_PASSWORD: atletica
@@ -115,7 +115,7 @@ jobs:
     timeout-minutes: 15
     services:
       postgres:
-        image: postgres:16
+        image: postgres:18
         env:
           POSTGRES_USER: atletica
           POSTGRES_PASSWORD: atletica

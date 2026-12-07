@@ -67,7 +67,7 @@ O Metro consome o fonte TS do shared (condição `react-native` no `exports`); a
 - **Node 24 LTS** (`.nvmrc`) e **pnpm 12** via Corepack (`packageManager` no `package.json`).
 - **Expo SDK 57** (React Native 0.86) — decisão D5 (#97): fixar a estável vigente no início e atualizar só entre releases.
 - **TypeScript 6.0** em todos os pacotes (versão exigida pelo Expo SDK 57 e suportada pelo `typescript-eslint`).
-- **PostgreSQL 16** no Docker local (a major do projeto no Neon precisa ser a mesma).
+- **PostgreSQL 16** no Docker local; o Neon, a CI e os workflows de backup usam a **18**.
 - **pnpm em modo isolado** (padrão, sem `node-linker=hoisted`): o Expo SDK ≥ 54 suporta monorepo com instalação isolada. Se um build nativo acusar módulo não encontrado, a alternativa é `node-linker=hoisted` no `.npmrc`.
 
 ### Pré-requisitos

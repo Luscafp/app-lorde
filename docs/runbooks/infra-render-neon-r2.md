@@ -74,7 +74,7 @@ Se a URL vazar, use _Regenerate Hook_ e atualize o segredo.
 
 ### 1.4 Neon: banco, conexão e papel `backup_ro`
 
-1. Um projeto no Neon com um banco por ambiente (projetos ou _branches_ separados), **PostgreSQL 16**: a mesma major do compose, da CI e do `PG_MAJOR` dos workflows de backup. Se o projeto estiver em outra major, troque o `default` de `versao-postgres` em `.github/actions/preparar-backup/action.yml`: ele vale para o cliente do backup e para o Postgres efêmero do `restore-test.yml`.
+1. Um projeto no Neon com um banco por ambiente (projetos ou _branches_ separados), **PostgreSQL 18**: a mesma major da CI e do `PG_MAJOR` dos workflows de backup (o compose local segue na 16). Se um projeto novo estiver em outra major, troque o `default` de `versao-postgres` em `.github/actions/preparar-backup/action.yml`: ele vale para o cliente do backup e para o Postgres efêmero do `restore-test.yml`.
 2. Use a _connection string_ **direta** (host sem `-pooler`) com `sslmode=require` na `DATABASE_URL` da API, no seed e no backup. A conexão com pooler (PgBouncer em modo transação) não serve para o `migrate deploy` nem para o `pg_dump`.
 3. Crie um papel somente-leitura para o backup, no _SQL Editor_ do Neon:
 
