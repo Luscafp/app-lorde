@@ -21,7 +21,7 @@ export class HealthService {
       versao: VERSAO_API,
       commit: commitApi({
         GIT_COMMIT_SHA: config.get('GIT_COMMIT_SHA', { infer: true }),
-        RAILWAY_GIT_COMMIT_SHA: config.get('RAILWAY_GIT_COMMIT_SHA', { infer: true }),
+        RENDER_GIT_COMMIT: config.get('RENDER_GIT_COMMIT', { infer: true }),
       }),
     }
   }

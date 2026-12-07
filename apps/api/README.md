@@ -6,28 +6,28 @@ Visão geral, scripts e primeiros passos no [README da raiz](../../README.md). C
 
 Validadas por `src/config/env.schema.ts` (Zod): a API não sobe com variável faltando ou inválida e a mensagem lista as variáveis com problema, sem os valores. Exemplo comentado em `.env.example`; nos testes os valores vêm de `.env.test.example` (veja [Testes](#testes)).
 
-| Variável                    | Obrigatória                  | Descrição                                                                                                                  |
-| --------------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `NODE_ENV`                  | não (`development`)          | `development \| test \| production`                                                                                        |
-| `APP_ENV`                   | com `NODE_ENV=production`    | `local \| development \| homologacao \| producao` (padrão `local`)                                                         |
-| `PORT`                      | não (`3000`)                 | Porta HTTP                                                                                                                 |
-| `DATABASE_URL`              | sim                          | `postgresql://...`                                                                                                         |
-| `LOG_LEVEL`                 | não (`info`)                 | Nível do pino                                                                                                              |
-| `EMAIL_PROVIDER`            | sim                          | `resend` (homologação/produção — obrigatório com `NODE_ENV=production`), `fake` (testes), `log` (desenvolvimento)          |
-| `RESEND_API_KEY`            | com `EMAIL_PROVIDER=resend`  | Chave da API do Resend (vazia conta como ausente)                                                                          |
-| `EMAIL_REMETENTE`           | sim                          | Remetente, ex.: `"Atlética Lorde <nao-responda@dominio>"` (domínio verificado no Resend)                                   |
-| `CODIGO_PEPPER`             | sim (≥ 32 caracteres)        | Segredo do HMAC dos códigos de verificação. Trocar o valor invalida os códigos pendentes                                   |
-| `JWT_ACCESS_SECRET`         | sim (≥ 32 caracteres)        | Segredo HS256 do access token (#7), distinto por ambiente. Trocar o valor invalida os access tokens em circulação          |
-| `R2_ACCOUNT_ID`             | sim (32 hexadecimais)        | Account ID da Cloudflare; endpoint S3 `https://<id>.r2.cloudflarestorage.com` (veja [Uploads](#uploads-srcmodulesuploads)) |
-| `R2_ACCESS_KEY_ID`          | sim                          | Chave do token do R2 restrito ao bucket de imagens do ambiente (#92)                                                       |
-| `R2_SECRET_ACCESS_KEY`      | sim                          | Segredo do mesmo token                                                                                                     |
-| `R2_BUCKET_IMAGENS`         | sim                          | Bucket de imagens (`atletica-imagens-hml` / `atletica-imagens-prod`)                                                       |
-| `R2_PUBLIC_BASE_URL`        | sim (https, sem barra final) | URL pública do bucket; as respostas expõem `fotoUrl` = `<base>/<fotoKey>`                                                  |
-| `SENTRY_DSN`                | não                          | DSN do Sentry da API; ausente ou vazia = Sentry desligado (veja [Observabilidade](#observabilidade))                       |
-| `SENTRY_TRACES_SAMPLE_RATE` | não (`0.1`)                  | Fração de traces de 0 a 1: `0.1` em produção, `1.0` em homologação                                                         |
-| `FILA_WORKERS_ATIVOS`       | não (`true`)                 | `false` desliga workers e crons; pg-boss só conecta no 1º envio (veja [Fila](#fila-srcinfrafila))                          |
-| `EXPO_ACCESS_TOKEN`         | com `APP_ENV=producao`       | Token do Expo Push Service (veja [Notificações push](#notificações-push)); nos testes o envio usa o `FakeExpoPush`         |
-| `GIT_COMMIT_SHA`            | não                          | Commit do build, injetado no `docker build` (veja [Docker](#docker)). Ausente = `RAILWAY_GIT_COMMIT_SHA` ou `desconhecido` |
+| Variável                    | Obrigatória                  | Descrição                                                                                                                      |
+| --------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `NODE_ENV`                  | não (`development`)          | `development \| test \| production`                                                                                            |
+| `APP_ENV`                   | com `NODE_ENV=production`    | `local \| development \| homologacao \| producao` (padrão `local`)                                                             |
+| `PORT`                      | não (`3000`)                 | Porta HTTP                                                                                                                     |
+| `DATABASE_URL`              | sim                          | `postgresql://...`                                                                                                             |
+| `LOG_LEVEL`                 | não (`info`)                 | Nível do pino                                                                                                                  |
+| `EMAIL_PROVIDER`            | sim                          | `resend` (homologação/produção — obrigatório com `NODE_ENV=production`), `fake` (testes), `log` (desenvolvimento)              |
+| `RESEND_API_KEY`            | com `EMAIL_PROVIDER=resend`  | Chave da API do Resend (vazia conta como ausente)                                                                              |
+| `EMAIL_REMETENTE`           | sim                          | Remetente, ex.: `"Atlética Lorde <nao-responda@dominio>"` (domínio verificado no Resend)                                       |
+| `CODIGO_PEPPER`             | sim (≥ 32 caracteres)        | Segredo do HMAC dos códigos de verificação. Trocar o valor invalida os códigos pendentes                                       |
+| `JWT_ACCESS_SECRET`         | sim (≥ 32 caracteres)        | Segredo HS256 do access token (#7), distinto por ambiente. Trocar o valor invalida os access tokens em circulação              |
+| `R2_ACCOUNT_ID`             | sim (32 hexadecimais)        | Account ID da Cloudflare; endpoint S3 `https://<id>.r2.cloudflarestorage.com` (veja [Uploads](#uploads-srcmodulesuploads))     |
+| `R2_ACCESS_KEY_ID`          | sim                          | Chave do token do R2 restrito ao bucket de imagens do ambiente (#92)                                                           |
+| `R2_SECRET_ACCESS_KEY`      | sim                          | Segredo do mesmo token                                                                                                         |
+| `R2_BUCKET_IMAGENS`         | sim                          | Bucket de imagens (`atletica-imagens-hml` / `atletica-imagens-prod`)                                                           |
+| `R2_PUBLIC_BASE_URL`        | sim (https, sem barra final) | URL pública do bucket; as respostas expõem `fotoUrl` = `<base>/<fotoKey>`                                                      |
+| `SENTRY_DSN`                | não                          | DSN do Sentry da API; ausente ou vazia = Sentry desligado (veja [Observabilidade](#observabilidade))                           |
+| `SENTRY_TRACES_SAMPLE_RATE` | não (`0.1`)                  | Fração de traces de 0 a 1: `0.1` em produção, `1.0` em homologação                                                             |
+| `FILA_WORKERS_ATIVOS`       | não (`true`)                 | `false` desliga workers e crons; pg-boss só conecta no 1º envio (veja [Fila](#fila-srcinfrafila))                              |
+| `EXPO_ACCESS_TOKEN`         | com `APP_ENV=producao`       | Token do Expo Push Service (veja [Notificações push](#notificações-push)); nos testes o envio usa o `FakeExpoPush`             |
+| `GIT_COMMIT_SHA`            | não                          | Commit do build, injetado no `docker build` (veja [Docker](#docker)). Ausente ou vazia = `RENDER_GIT_COMMIT` ou `desconhecido` |
 
 ## Testes
 
@@ -819,12 +819,12 @@ Nível: `info`; `warn` para 4xx; `error` para 5xx; `debug` para `GET /api/v1/hea
 - `redact` (`[REDACTED]`) em `authorization`, `cookie`, `senha`, `senhaAtual`, `novaSenha`, `confirmacaoSenha`, `refreshToken`, `accessToken`, `codigo`, `tokenPush` e `email`, no primeiro nível e um nível abaixo (`{ corpo: { senha } }`), além de `req.body.senha`, `req.body.refreshToken`, `res.body.accessToken` e `res.body.refreshToken` (#57; `test/auth/logs-sem-segredos.e2e-spec.ts` garante que senha e tokens não aparecem no log). Mais fundo que isso não é redigido: não logue objetos de entrada inteiros.
 - Consultas Prisma acima de **500 ms** geram `warn` `"Consulta lenta"` com `model`, `operation` e `durationMs`, sem os parâmetros.
 
-**Onde ver na Railway:** serviço da API → aba _Deployments_ → _View logs_ (ou _Observability_). Filtre por `@requestId:<uuid>` ou `@level:50` (erros). A retenção é a do plano da Railway.
+**Onde ver no Render:** serviço da API → _Logs_. Busque pelo `requestId` ou por `"level":50` (erros). A retenção é a do plano do Render.
 
 ### Sentry
 
 - `src/instrument.ts` é a **primeira linha** do `main.ts` e chama `Sentry.init` só se `SENTRY_DSN` estiver definida (lê o `.env` como o `ConfigModule`). Sem DSN, nada é enviado.
-- `environment` = `APP_ENV`; `release` = `api@<versao>+<commit>` (7 primeiros caracteres de `GIT_COMMIT_SHA`, ou de `RAILWAY_GIT_COMMIT_SHA`; `desconhecido` sem nenhuma das duas).
+- `environment` = `APP_ENV`; `release` = `api@<versao>+<commit>` (7 primeiros caracteres de `GIT_COMMIT_SHA`, ou de `RENDER_GIT_COMMIT`; `desconhecido` sem nenhuma das duas).
 - **Só 5xx** vão ao Sentry, capturados pelo filtro global (`capturarErroHttp`) com tags `requestId`, `route`, `atleticaId` e usuário só com `id`. 4xx nunca.
 - Dados pessoais: `dataCollection` mínimo (sem corpos, cookies, query string, variáveis locais dos frames, dados de usuário automáticos — o SDK 11 substituiu `sendDefaultPii` por essa opção) e `beforeSend` remove `request.data`, cookies e `Authorization`, troca e-mails por `[email]` em `message`, `extra` e na mensagem da exceção e deixa o usuário só com `id`.
 - Jobs (`@nestjs/schedule` #58, pg-boss #86): capture o erro com `capturarErroJob(nome, erro, contexto)` (tag `job=<nome>`); `contexto` vai para `extra`, sem dado pessoal.
@@ -845,13 +845,13 @@ Público (`@Publico()`), usado pelo healthcheck do deploy e pelo monitor de upti
 | banco responde   | `200`  | `{ "status": "ok", "versao": "0.0.0", "commit": "a1b2c3d", "banco": "ok" }`       |
 | falha ou timeout | `503`  | `{ "status": "erro", "versao": "...", "commit": "...", "banco": "indisponivel" }` |
 
-- `versao` vem do `package.json` da API; `commit`, dos 7 primeiros caracteres de `GIT_COMMIT_SHA` (ou `RAILWAY_GIT_COMMIT_SHA`; `desconhecido` sem nenhuma das duas).
+- `versao` vem do `package.json` da API; `commit`, dos 7 primeiros caracteres de `GIT_COMMIT_SHA` (ou `RENDER_GIT_COMMIT`; `desconhecido` sem nenhuma das duas).
 - O `503` **não** usa o formato de erro padrão (é lido por monitores, não pelo app) e não expõe o motivo da falha, que vai só para o log (`warn`).
 - O log de acesso da rota é `debug` (veja [Log de acesso](#log-de-acesso)).
 
 ### `trust proxy`
 
-`configurarApp` liga `trust proxy` com **1 salto** (`SALTOS_PROXY_CONFIAVEIS`): a borda da Railway. `req.ip` é o último IP do `X-Forwarded-For`, o adicionado pelo proxy; IPs que o cliente forjar antes dele são ignorados. Se surgir outro proxy na frente (CDN), aumente o número.
+`configurarApp` liga `trust proxy` com **1 salto** (`SALTOS_PROXY_CONFIAVEIS`): a borda da hospedagem. `req.ip` é o último IP do `X-Forwarded-For`, o adicionado pelo proxy; IPs que o cliente forjar antes dele são ignorados. Se surgir outro proxy na frente (CDN), aumente o número.
 
 ### Encerramento
 
@@ -892,4 +892,4 @@ curl http://localhost:3000/api/v1/health
 
 No Linux, acrescente `--add-host=host.docker.internal:host-gateway` aos `docker run`.
 
-Na Railway, `apps/api/railway.json` define o build por este Dockerfile, o pre-deploy `node node_modules/prisma/build/index.js migrate deploy` e o healthcheck em `/api/v1/health`. O deploy é feito pelo workflow `deploy-api.yml` (runbook em `docs/runbooks/infra-railway-r2.md`).
+No Render, o `render.yaml` da raiz define o build por este Dockerfile, o comando de início (`node node_modules/prisma/build/index.js migrate deploy` e, em seguida, `node dist/main.js`) e o healthcheck em `/api/v1/health`. O deploy é feito pelo workflow `deploy-api.yml` (runbook em `docs/runbooks/infra-render-neon-r2.md`).

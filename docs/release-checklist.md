@@ -28,7 +28,7 @@ Versão: `vX.Y.Z` · Data: `AAAA-MM-DD` · Responsável pela release: `@...`
       Origem: #82 (versionamento), #46 (`/health`) · Responsável: agente (prepara versão e notas); humano (cria a tag).
 - [ ] **10. Build de produção** — build gerado; instalação testada em Android 8.0 (API 26) e no aparelho de 2 GB.
       Origem: #82 (configuração), #95 (build e instalação) · Responsável: humano.
-- [ ] **11. Plano de rollback** — OTA anterior republicável (`eas update:republish`); imagem Docker anterior da API reimplantável na Railway.
+- [ ] **11. Plano de rollback** — OTA anterior republicável (`eas update:republish`); deploy anterior da API reimplantável no Render (_Deploys → Rollback_; no plano gratuito, só os dois deploys anteriores).
       Origem: #82 (OTA), #47 (deploy da API) · Responsável: humano.
 
 ## Evidências
