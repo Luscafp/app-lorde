@@ -17,8 +17,8 @@ Perda ou corrupção de dados em produção (migration destrutiva, exclusão ind
 
 | Cópia                                                | Quando usar                                                                                      |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Backup do provedor (_Postgres → Backups_ na Railway) | Railway disponível e o backup é anterior ao problema: restaure pelo painel e pule para o passo 4 |
-| `pg_dump` no R2 (`atletica-backups/prod/`)           | Railway sem o backup certo, provedor indisponível ou migração de host                            |
+| Histórico do Neon (_Restore_ para um instante anterior) | Neon disponível e o instante desejado está na janela do plano: restaure pelo painel e pule para o passo 4 |
+| `pg_dump` no R2 (`atletica-backups/prod/`)              | Instante fora da janela do Neon, provedor indisponível ou migração de host                                |
 
 Para listar os backups do R2 (credenciais do token de backup, no cofre ou nos segredos do GitHub):
 
@@ -31,15 +31,15 @@ aws s3 cp s3://atletica-backups/prod/atletica-prod-AAAA-MM-DDTHHMMZ.dump.age .
 
 ## 2. Criar um Postgres novo (até 30 min)
 
-1. No ambiente `producao` da Railway: _New → Database → PostgreSQL_, major 16 (a mesma do backup). **Não apague o banco antigo**: ele fica para investigação por 7 dias.
-2. Habilite o TCP Proxy do novo banco e copie a `DATABASE_PUBLIC_URL`.
+1. No Neon, crie um projeto (ou banco) novo de produção, major 18 (a mesma do backup). **Não apague o banco antigo**: ele fica para investigação por 7 dias.
+2. Copie a _connection string_ direta (host sem `-pooler`) do banco novo.
 
 ## 3. Restaurar o dump (até 1 h)
 
-Num computador confiável, com `pg_restore`/`psql` 16 e `age` (ou o contêiner de `scripts/backup/README.md`), a partir da raiz do repositório na `main`:
+Num computador confiável, com `pg_restore`/`psql` 18 e `age`, a partir da raiz do repositório na `main`:
 
 ```bash
-export DATABASE_URL='<DATABASE_PUBLIC_URL do banco novo>'
+export DATABASE_URL='<connection string direta do banco novo>'
 read -rs AGE_PRIVATE_KEY && export AGE_PRIVATE_KEY   # cole a linha AGE-SECRET-KEY-1... do cofre e Enter
 
 scripts/backup/restaurar.sh atletica-prod-AAAA-MM-DDTHHMMZ.dump.age
@@ -53,9 +53,9 @@ O teste de restauração de rotina (sem incidente) segue os passos 2 e 3 num ban
 
 ## 4. Apontar a API para o banco novo (até 30 min)
 
-1. No serviço `api` de produção, troque `DATABASE_URL` para a referência do banco novo (`${{<NomeDoNovoPostgres>.DATABASE_URL}}`). A Railway faz um novo deploy; o pre-deploy aplica as migrations posteriores ao backup.
+1. No serviço `api` de produção no Render, troque `DATABASE_URL` para a _connection string_ direta do banco novo e salve com novo deploy; o início do serviço aplica as migrations posteriores ao backup.
 2. Valide: `curl <API_URL>/api/v1/health` → `200` com `"banco":"ok"`; entre no app com um administrador e confira os dados mais recentes (notícias, eventos).
-3. Recrie o papel `backup_ro` no banco novo (papéis não vão no dump; `infra-railway-r2.md`, 1.4) e atualize o segredo `DATABASE_URL_PRODUCAO_BACKUP` no GitHub. Rode o `backup-db.yml` manualmente para confirmar.
+3. Recrie o papel `backup_ro` no banco novo (papéis não vão no dump; `infra-render-neon-r2.md`, 1.4) e atualize o segredo `DATABASE_URL_PRODUCAO_BACKUP` no GitHub. Rode o `backup-db.yml` manualmente para confirmar.
 
 ## 5. Encerrar
 

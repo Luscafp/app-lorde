@@ -37,14 +37,15 @@ jobs:
       url: ${{ vars.API_URL }}
     steps:
       - uses: actions/checkout@v7
-      - uses: ./.github/actions/deploy-railway
+      - uses: ./.github/actions/deploy-render
         with:
           ambiente: homologacao
-          token-railway: ${{ secrets.RAILWAY_TOKEN_HML }}
+          deploy-hook-url: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
           url-api: ${{ vars.API_URL }}
 
   producao:
     needs: homologacao
+    if: vars.DEPLOY_PRODUCAO_ATIVO == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     concurrency:
@@ -55,8 +56,8 @@ jobs:
       url: ${{ vars.API_URL }}
     steps:
       - uses: actions/checkout@v7
-      - uses: ./.github/actions/deploy-railway
+      - uses: ./.github/actions/deploy-render
         with:
           ambiente: producao
-          token-railway: ${{ secrets.RAILWAY_TOKEN_PROD }}
+          deploy-hook-url: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
           url-api: ${{ vars.API_URL }}

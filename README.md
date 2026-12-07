@@ -67,7 +67,7 @@ O Metro consome o fonte TS do shared (condição `react-native` no `exports`); a
 - **Node 24 LTS** (`.nvmrc`) e **pnpm 12** via Corepack (`packageManager` no `package.json`).
 - **Expo SDK 57** (React Native 0.86) — decisão D5 (#97): fixar a estável vigente no início e atualizar só entre releases.
 - **TypeScript 6.0** em todos os pacotes (versão exigida pelo Expo SDK 57 e suportada pelo `typescript-eslint`).
-- **PostgreSQL 16** no Docker local (mesma major da Railway).
+- **PostgreSQL 16** no Docker local; o Neon, a CI e os workflows de backup usam a **18**.
 - **pnpm em modo isolado** (padrão, sem `node-linker=hoisted`): o Expo SDK ≥ 54 suporta monorepo com instalação isolada. Se um build nativo acusar módulo não encontrado, a alternativa é `node-linker=hoisted` no `.npmrc`.
 
 ### Pré-requisitos
@@ -158,13 +158,13 @@ Em _Settings → Branches_ (ou _Rulesets_), para a `main`:
 
 ### Deploy e backup
 
-| Workflow           | Quando                                                      | Faz                                                                                                                                                                                |
-| ------------------ | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `deploy-api.yml`   | push na `main` (e manual), só depois da CI do commit verde  | `railway up` em homologação e espera o `/health` com o commit; produção só após aprovação no environment `producao`. Migrations no pre-deploy da Railway (`apps/api/railway.json`) |
-| `backup-db.yml`    | diário às 03:00 (produção) e domingo às 04:00 (homologação) | `pg_dump` criptografado com `age` no bucket privado `atletica-backups` do R2 (retenção de 30 dias)                                                                                 |
-| `restore-test.yml` | dia 1º às 06:00 (e manual)                                  | restaura o backup de produção mais recente num Postgres efêmero e roda consultas de sanidade (migration do último deploy de produção)                                              |
+| Workflow           | Quando                                                      | Faz                                                                                                                                                                                                                                          |
+| ------------------ | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `deploy-api.yml`   | push na `main` (e manual), só depois da CI do commit verde  | aciona o _deploy hook_ do Render em homologação e espera o `/health` com o commit; produção só com a variável `DEPLOY_PRODUCAO_ATIVO` e após aprovação no environment `producao`. Migrations no comando de início do serviço (`render.yaml`) |
+| `backup-db.yml`    | diário às 03:00 (produção) e domingo às 04:00 (homologação) | `pg_dump` criptografado com `age` no bucket privado `atletica-backups` do R2 (retenção de 30 dias)                                                                                                                                           |
+| `restore-test.yml` | dia 1º às 06:00 (e manual)                                  | restaura o backup de produção mais recente num Postgres efêmero e roda consultas de sanidade (migration do último deploy de produção)                                                                                                        |
 
-A lógica de backup fica em `scripts/backup/` (com teste local em `scripts/backup/README.md`). Provisionamento, variáveis e segredos: `docs/runbooks/infra-railway-r2.md`; restauração manual: `docs/runbooks/restauracao-banco.md`; seed de produção: `docs/runbooks/seed-producao.md`.
+A lógica de backup fica em `scripts/backup/` (com teste local em `scripts/backup/README.md`). Provisionamento, variáveis e segredos: `docs/runbooks/infra-render-neon-r2.md`; restauração manual: `docs/runbooks/restauracao-banco.md`; seed de produção: `docs/runbooks/seed-producao.md`.
 
 ### Development build Android
 
@@ -191,7 +191,7 @@ Para conferir o bundle sem aparelho: `pnpm --filter mobile exec expo export --pl
 - Diagrama de Casos de Uso (`docs/diagrama-casos-uso.mermaid`)
 - Diagrama de Arquitetura (`docs/diagrama-arquitetura.mermaid`)
 - Protótipo de interface (`docs/Prototipo interativo app atlética`) — referência visual, defasado em relação ao documento
-- Runbooks de operação (`docs/runbooks/`): infraestrutura Railway/R2, restauração do banco e seed de produção
+- Runbooks de operação (`docs/runbooks/`): infraestrutura Render/Neon/R2, restauração do banco e seed de produção
 
 ## 🗺️ Roadmap de desenvolvimento
 
