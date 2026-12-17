@@ -67,7 +67,7 @@ O seed e a limpeza rodam de uma máquina com acesso ao banco de homologação; o
 
 ## Fumaça local
 
-Com a API do docker-compose no ar (`pnpm db:up`, `pnpm --filter api prisma:deploy`, `pnpm --filter api prisma:seed`, `pnpm dev:api`) e um banco cujo nome termina em `_test`, ou com `AMBIENTE=homologacao` apontando para o banco local:
+Com o Postgres do docker-compose e a API local no ar (`pnpm db:up`, `pnpm --filter api prisma:deploy`, `pnpm --filter api prisma:seed`, `pnpm dev:api`; o compose só sobe os bancos) e um banco cujo nome termina em `_test`, ou com `AMBIENTE=homologacao` apontando para o banco local:
 
 ```sh
 AMBIENTE=homologacao DATABASE_URL=postgresql://atletica:atletica@localhost:5432/atletica_dev CARGA_SENHA=carga2026 pnpm carga:seed

@@ -6,28 +6,29 @@ Visão geral, scripts e primeiros passos no [README da raiz](../../README.md). C
 
 Validadas por `src/config/env.schema.ts` (Zod): a API não sobe com variável faltando ou inválida e a mensagem lista as variáveis com problema, sem os valores. Exemplo comentado em `.env.example`; nos testes os valores vêm de `.env.test.example` (veja [Testes](#testes)).
 
-| Variável                    | Obrigatória                  | Descrição                                                                                                                  |
-| --------------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `NODE_ENV`                  | não (`development`)          | `development \| test \| production`                                                                                        |
-| `APP_ENV`                   | com `NODE_ENV=production`    | `local \| development \| homologacao \| producao` (padrão `local`)                                                         |
-| `PORT`                      | não (`3000`)                 | Porta HTTP                                                                                                                 |
-| `DATABASE_URL`              | sim                          | `postgresql://...`                                                                                                         |
-| `LOG_LEVEL`                 | não (`info`)                 | Nível do pino                                                                                                              |
-| `EMAIL_PROVIDER`            | sim                          | `resend` (homologação/produção — obrigatório com `NODE_ENV=production`), `fake` (testes), `log` (desenvolvimento)          |
-| `RESEND_API_KEY`            | com `EMAIL_PROVIDER=resend`  | Chave da API do Resend (vazia conta como ausente)                                                                          |
-| `EMAIL_REMETENTE`           | sim                          | Remetente, ex.: `"Atlética Lorde <nao-responda@dominio>"` (domínio verificado no Resend)                                   |
-| `CODIGO_PEPPER`             | sim (≥ 32 caracteres)        | Segredo do HMAC dos códigos de verificação. Trocar o valor invalida os códigos pendentes                                   |
-| `JWT_ACCESS_SECRET`         | sim (≥ 32 caracteres)        | Segredo HS256 do access token (#7), distinto por ambiente. Trocar o valor invalida os access tokens em circulação          |
-| `R2_ACCOUNT_ID`             | sim (32 hexadecimais)        | Account ID da Cloudflare; endpoint S3 `https://<id>.r2.cloudflarestorage.com` (veja [Uploads](#uploads-srcmodulesuploads)) |
-| `R2_ACCESS_KEY_ID`          | sim                          | Chave do token do R2 restrito ao bucket de imagens do ambiente (#92)                                                       |
-| `R2_SECRET_ACCESS_KEY`      | sim                          | Segredo do mesmo token                                                                                                     |
-| `R2_BUCKET_IMAGENS`         | sim                          | Bucket de imagens (`atletica-imagens-hml` / `atletica-imagens-prod`)                                                       |
-| `R2_PUBLIC_BASE_URL`        | sim (https, sem barra final) | URL pública do bucket; as respostas expõem `fotoUrl` = `<base>/<fotoKey>`                                                  |
-| `SENTRY_DSN`                | não                          | DSN do Sentry da API; ausente ou vazia = Sentry desligado (veja [Observabilidade](#observabilidade))                       |
-| `SENTRY_TRACES_SAMPLE_RATE` | não (`0.1`)                  | Fração de traces de 0 a 1: `0.1` em produção, `1.0` em homologação                                                         |
-| `FILA_WORKERS_ATIVOS`       | não (`true`)                 | `false` desliga workers e crons; pg-boss só conecta no 1º envio (veja [Fila](#fila-srcinfrafila))                          |
-| `EXPO_ACCESS_TOKEN`         | com `APP_ENV=producao`       | Token do Expo Push Service (veja [Notificações push](#notificações-push)); nos testes o envio usa o `FakeExpoPush`         |
-| `GIT_COMMIT_SHA`            | não                          | Commit do build, injetado no `docker build` (veja [Docker](#docker)). Ausente = `RAILWAY_GIT_COMMIT_SHA` ou `desconhecido` |
+| Variável                    | Obrigatória                  | Descrição                                                                                                                      |
+| --------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `NODE_ENV`                  | não (`development`)          | `development \| test \| production`                                                                                            |
+| `APP_ENV`                   | com `NODE_ENV=production`    | `local \| development \| homologacao \| producao` (padrão `local`); com `NODE_ENV=production`, só `homologacao \| producao`    |
+| `PORT`                      | não (`3000`)                 | Porta HTTP                                                                                                                     |
+| `DATABASE_URL`              | sim                          | `postgresql://...`                                                                                                             |
+| `LOG_LEVEL`                 | não (`info`)                 | Nível do pino                                                                                                                  |
+| `EMAIL_PROVIDER`            | sim                          | `resend` (homologação/produção — obrigatório com `NODE_ENV=production`), `fake` (testes), `log` (desenvolvimento)              |
+| `RESEND_API_KEY`            | com `EMAIL_PROVIDER=resend`  | Chave da API do Resend (vazia conta como ausente)                                                                              |
+| `EMAIL_REMETENTE`           | sim                          | Remetente, ex.: `"Atlética Lorde <nao-responda@dominio>"` (domínio verificado no Resend)                                       |
+| `CODIGO_PEPPER`             | sim (≥ 32 caracteres)        | Segredo do HMAC dos códigos de verificação. Trocar o valor invalida os códigos pendentes                                       |
+| `JWT_ACCESS_SECRET`         | sim (≥ 32 caracteres)        | Segredo HS256 do access token (#7), distinto por ambiente. Trocar o valor invalida os access tokens em circulação              |
+| `R2_ACCOUNT_ID`             | sim (32 hexadecimais)        | Account ID da Cloudflare; endpoint S3 `https://<id>.r2.cloudflarestorage.com` (veja [Uploads](#uploads-srcmodulesuploads))     |
+| `R2_ACCESS_KEY_ID`          | sim                          | Chave do token do R2 restrito ao bucket de imagens do ambiente (#92)                                                           |
+| `R2_SECRET_ACCESS_KEY`      | sim                          | Segredo do mesmo token                                                                                                         |
+| `R2_BUCKET_IMAGENS`         | sim                          | Bucket de imagens (`atletica-imagens-hml` / `atletica-imagens-prod`)                                                           |
+| `R2_PUBLIC_BASE_URL`        | sim (https, sem barra final) | URL pública do bucket; as respostas expõem `fotoUrl` = `<base>/<fotoKey>`                                                      |
+| `SENTRY_DSN`                | não                          | DSN do Sentry da API; ausente ou vazia = Sentry desligado (veja [Observabilidade](#observabilidade))                           |
+| `SENTRY_TRACES_SAMPLE_RATE` | não (`0.1`)                  | Fração de traces de 0 a 1: `0.1` em produção, `1.0` em homologação                                                             |
+| `FILA_WORKERS_ATIVOS`       | não (`true`)                 | `false` desliga workers e crons; pg-boss só conecta no 1º envio (veja [Fila](#fila-srcinfrafila))                              |
+| `EXPO_ACCESS_TOKEN`         | com `APP_ENV=producao`       | Token do Expo Push Service (veja [Notificações push](#notificações-push)); nos testes o envio usa o `FakeExpoPush`             |
+| `GIT_COMMIT_SHA`            | não                          | Commit do build, injetado no `docker build` (veja [Docker](#docker)). Ausente ou vazia = `RENDER_GIT_COMMIT` ou `desconhecido` |
+| `RENDER_GIT_COMMIT`         | não                          | Commit do deploy, definido pelo Render; usado quando `GIT_COMMIT_SHA` está ausente ou vazia                                    |
 
 ## Testes
 
@@ -274,7 +275,8 @@ Importe o `UploadsModule` e injete o `UploadsService`:
 ```ts
 validarKey({ key, finalidade, usuarioId, atleticaId }): Promise<void>
 urlPublica(key: string | null): string | null // `${R2_PUBLIC_BASE_URL}/${key}`
-remover(key: string): Promise<void>
+apagar(key: string): Promise<void> // rejeita em falha; quem chama trata o erro
+remover(key: string): Promise<void> // melhor esforço: `apagar` com a falha só em `warn`
 ```
 
 - **`validarKey`** é o único validador (não existem `confirmar` nem `validarChave`). Na ordem: formato da finalidade (regex estrita: sem `..`, barra extra ou chave de outra finalidade), `usuarioId` do caminho = usuário atual, `atleticaId` do caminho = atlética do token (`NOTICIA`/`BANNER`) e `HeadObject` (existe, ≤ 5 MB, tipo permitido). Falhas: `422 UPLOAD_INVALIDO` "Imagem inválida. Envie a imagem novamente." ou, se o objeto não existe, `422 UPLOAD_NAO_ENCONTRADO` "O envio da imagem não foi concluído. Tente novamente.". R2 inacessível → `503 ARMAZENAMENTO_INDISPONIVEL`.
@@ -311,12 +313,12 @@ pnpm --filter api uploads:limpar-orfaos
 
 Painel de Usuários da Presidência (UC23, #27) e cargos (UC24, #28). As rotas exigem `@PapelMinimo(PRESIDENTE)` — a de papel, `ADMINISTRADOR` — e respondem com `Cache-Control: no-store`.
 
-| Rota                                | Resposta                                                                   |
-| ----------------------------------- | -------------------------------------------------------------------------- |
-| `GET /api/v1/usuarios`              | `{ items, page, limit, total }`; `busca` (2–100), `papel`, `situacao`      |
-| `GET /api/v1/usuarios/:id`          | perfil, times atuais, `estatisticas: null` (#35) e `permissoes`            |
-| `PATCH /api/v1/usuarios/:id/status` | `{ ativo }` → `{ id, situacao }`                                           |
-| `PUT /api/v1/usuarios/:id/papel`    | `{ papel, confirmarSubstituicao? }` → `{ alterado, usuario, substituido }` |
+| Rota                                | Resposta                                                                           |
+| ----------------------------------- | ---------------------------------------------------------------------------------- |
+| `GET /api/v1/usuarios`              | `{ items, page, limit, total }`; `busca` (2–100), `papel`, `situacao`              |
+| `GET /api/v1/usuarios/:id`          | perfil, times atuais, `estatisticas` (as de `GET /me/estatisticas`) e `permissoes` |
+| `PATCH /api/v1/usuarios/:id/status` | `{ ativo }` → `{ id, situacao }`                                                   |
+| `PUT /api/v1/usuarios/:id/papel`    | `{ papel, confirmarSubstituicao? }` → `{ alterado, usuario, substituido }`         |
 
 - A busca usa `unaccent(lower(nome)) LIKE ...` ou `email LIKE ...` via `$queryRaw` (com `atleticaId` no SQL; `%`, `_` e `\` do termo viram literais). Contas excluídas nunca aparecem na lista.
 - A desativação grava `VinculoAtletica.ativo` (não `Usuario.ativo`, reservado à exclusão da #12), revoga as sessões da atlética (`CONTA_DESATIVADA`), audita `USUARIO_DESATIVADO`/`USUARIO_REATIVADO` e emite `usuario.sessaoEncerrada` após o commit só quando houve sessão revogada. O guard responde `401 CONTA_DESATIVADA` na requisição seguinte, mesmo com a sessão já revogada.
@@ -327,13 +329,14 @@ Painel de Usuários da Presidência (UC23, #27) e cargos (UC24, #28). As rotas e
 
 Perfil do usuário autenticado (UC10, UC11, #13). Só `@UsuarioAtual()`, sem `:id`: qualquer papel acessa e não há 403/404.
 
-| Rota                     | Resposta                                                                              |
-| ------------------------ | ------------------------------------------------------------------------------------- |
-| `GET /api/v1/me`         | perfil, `papel` do vínculo atual, times atuais, último aceite de termos (`no-store`)  |
-| `PATCH /api/v1/me`       | `{ nome }` → perfil                                                                   |
-| `PUT /api/v1/me/foto`    | `{ fotoKey }` → `{ fotoUrl }`; `422 UPLOAD_INVALIDO`/`UPLOAD_NAO_ENCONTRADO`          |
-| `DELETE /api/v1/me/foto` | `204`, idempotente                                                                    |
-| `PUT /api/v1/me/senha`   | `{ senhaAtual, novaSenha }` → `204`; `400 SENHA_INCORRETA`/`SENHA_IGUAL_ATUAL`, `429` |
+| Rota                          | Resposta                                                                                                                                                                                                                                 |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/me`              | perfil, `papel` do vínculo atual, times atuais, último aceite de termos (`no-store`)                                                                                                                                                     |
+| `GET /api/v1/me/estatisticas` | `{ jogosParticipados, treinosPresentes, eventosComChamada, taxaPresenca }` (`no-store`); só presenças registradas pela diretoria contam (RN32), sem eventos cancelados ou excluídos; `taxaPresenca` em % arredondado, `null` sem chamada |
+| `PATCH /api/v1/me`            | `{ nome }` → perfil                                                                                                                                                                                                                      |
+| `PUT /api/v1/me/foto`         | `{ fotoKey }` → `{ fotoUrl }`; `422 UPLOAD_INVALIDO`/`UPLOAD_NAO_ENCONTRADO`                                                                                                                                                             |
+| `DELETE /api/v1/me/foto`      | `204`, idempotente                                                                                                                                                                                                                       |
+| `PUT /api/v1/me/senha`        | `{ senhaAtual, novaSenha }` → `204`; `400 SENHA_INCORRETA`/`SENHA_IGUAL_ATUAL`, `429`                                                                                                                                                    |
 
 - `GET /me` é uma consulta só: vínculos com `saidaEm` ficam de fora, times inativos vêm com `ativo: false` (para a saída pelo Perfil, #34), capitão por `Time.capitaoId`, times por nome.
 - Foto: `UploadsService.validarKey` só quando a chave muda; a anterior é removida do R2 em `aposCommit`.
@@ -373,7 +376,7 @@ papelDoSolicitante(tx, solicitanteId, minimo) // relê o papel sob o lock; 403 F
 | `prisma.db`        | sim (RNF20)         | **Padrão**, em todos os services.                                                                                                                             |
 | `prisma.semEscopo` | não                 | Só operações de conta que atravessam atléticas ou acontecem antes do contexto (login, sessão no guard, exclusão de conta), `/health`, seed e jobs de limpeza. |
 
-A regra de lint `no-restricted-syntax` só permite `semEscopo` em `src/modules/auth/**`, `src/modules/usuarios/conta*.ts`, `src/modules/health/**`, `src/modules/uploads/limpeza-orfaos.service.ts` (a limpeza cruza todas as atléticas, #56), `src/infra/**` e `prisma/seed*.ts` (convenções §3). Qualquer outro uso exige justificativa no PR.
+A regra de lint `no-restricted-syntax` só permite `semEscopo` em `src/modules/auth/**`, `src/modules/usuarios/conta*.ts`, `src/modules/health/**`, `src/modules/uploads/limpeza-orfaos.service.ts` (a limpeza cruza todas as atléticas, #56), `src/infra/**`, `prisma/seed*.ts` e, fora da API, `tests/carga/seed-carga.ts` e `tests/carga/limpar-carga.ts` (convenções §3). Qualquer outro uso exige justificativa no PR.
 
 ### Como o filtro funciona
 
@@ -476,6 +479,18 @@ Toda ação do catálogo é gravada pela issue indicada na convenção §7, e o 
 
 **Sem auditoria:** perfil (#13), participação do atleta (#24), preferências (#37), consulta (#39) e criação/cancelamento de solicitação pelo atleta (#18). Operação sem mudança responde 200 sem registro.
 
+### Consulta (RF43)
+
+`AuditoriaController` + `AuditoriaConsultaService`, só leitura. As rotas exigem `@PapelMinimo(PRESIDENTE)` e respondem com `Cache-Control: no-store`. Schemas em `@atletica/shared` (`auditoria/`).
+
+| Rota                        | Resposta                                                                                                                                                                                 |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/auditoria`     | `{ items, page, limit, total }` do mais recente ao mais antigo; cada item com `acao`, `entidade`, `entidadeId`, `autor`, `criadoEm` e `resumo.campos` (só os nomes dos campos alterados) |
+| `GET /api/v1/auditoria/:id` | o item com `rotuloRegistro`, `dados` (`antes`/`depois`) e `referencias` (nomes dos ids citados); inexistente ou de outra atlética → `404`                                                |
+
+- **Filtros:** `de`/`ate` (`aaaa-mm-dd`, dia inteiro em `America/Fortaleza`, ou instante ISO-8601; sem `de`, os últimos 30 dias; no máximo 366 dias; `ate` antes de `de` → `400`), `entidade`, `entidadeId` (exige `entidade`; em `Participacao`, é o `eventoId`), `usuarioId` (o autor), `acao` e `limit` ≤ 50.
+- `autor: null` = ação do sistema; conta excluída vem anonimizada (`anonimizado: true`).
+
 ## Eventos de domínio (`src/infra/eventos`)
 
 `EventosModule` (global) registra o `EventEmitterModule` uma única vez e exporta `TransacaoService` e `EventosDominioService` (convenções §8).
@@ -507,7 +522,7 @@ Nome fora do mapa ou payload com tipo errado (ou sem `autorId`) falha no `pnpm t
 `FilaModule` (global) é o único dono do pg-boss (convenções §11.6): `FilaService` usa o mesmo `DATABASE_URL`, o schema próprio `pgboss` e roda os workers no processo da API. Inicia no `onModuleInit` e para com `stop({ graceful: true })` no `onModuleDestroy`, esperando até 30 s pelos jobs em execução, antes de o `PrismaService` desconectar (`onApplicationShutdown`).
 
 - **Schema `pgboss`:** criado pelo próprio pg-boss na primeira subida, **fora do Prisma** (o datasource só enxerga `public`; nenhuma migration). Em homologação/produção o usuário do banco precisa de permissão `CREATE` no banco — verificação humana em #96. Sem ela, a API não sobe.
-- **API:** `criarFila(nome, opcoes)`, `enviar(nome, payload, opcoes)`, `trabalhar(nome, handler, { batchSize })`, `agendar(nome, cron, { tz })`. Nomes e payloads tipados pelo mapa `FilasDominio` (`filas-dominio.ts`), que cada issue estende (#87, #90).
+- **API:** `criarFila(nome, opcoes)`, `enviar(nome, payload, opcoes)`, `trabalhar(nome, handler, { batchSize })`, `agendar(nome, cron, { tz?, payload? })`. Nomes e payloads tipados pelo mapa `FilasDominio` (`filas-dominio.ts`), que cada issue estende (#87, #90).
 - **Handlers:** rodam no contexto da atlética quando o payload tem `atleticaId`, logam fila/id/tentativa e só a última tentativa vai ao Sentry (`capturarErroJob`).
 - **`FILA_WORKERS_ATIVOS=false`:** `trabalhar` e `agendar` viram no-op, o pg-boss não roda crons nem manutenção e só conecta no primeiro `criarFila`/`enviar`; sem esses usos, sobe sem banco.
 
@@ -608,20 +623,24 @@ A avaliação (`SolicitacoesPainelService`) usa `updateManyAndReturn` com `statu
 
 `NoticiasModule` reúne a leitura pública (`/noticias`, #78: só publicadas e não excluídas) e a gestão pelo Painel (`/painel/noticias`, #80). Schemas e DTOs em `@atletica/shared` (`noticias/`): título `trim` 3–120; conteúdo em Markdown restrito até 10 000 (vazio no rascunho); `noticiaPublicacaoSchema` exige conteúdo após `trim` e capa. Exclusão lógica (`excluidoEm`): toda leitura filtra `excluidoEm IS NULL`.
 
-| Rota                                    | Papel mínimo | Resposta                                                                                                 |
-| --------------------------------------- | ------------ | -------------------------------------------------------------------------------------------------------- |
-| `GET /painel/noticias?status=&q=`       | DIRETOR      | `200` paginado, rascunhos e publicadas por `atualizadoEm` desc; `q` busca no título sem acento nem caixa |
-| `GET /painel/noticias/:id`              | DIRETOR      | `200` com `conteudo` e `autor`                                                                           |
-| `POST /painel/noticias`                 | DIRETOR      | `201`; `publicar: true` cria já publicada                                                                |
-| `PATCH /painel/noticias/:id`            | DIRETOR      | `200`; `titulo`, `conteudo`, `imagemCapaKey` (`null` remove); publicada mantém status e `publicadaEm`    |
-| `POST /painel/noticias/:id/publicar`    | DIRETOR      | `200`, idempotente; `422 CAPA_OBRIGATORIA` / `CONTEUDO_OBRIGATORIO` (também ao editar publicada)         |
-| `POST /painel/noticias/:id/despublicar` | DIRETOR      | `200`, idempotente; `publicadaEm` é mantida                                                              |
-| `DELETE /painel/noticias/:id`           | PRESIDENTE   | `204` (exclusão lógica, em qualquer status)                                                              |
+| Rota                                     | Papel mínimo         | Resposta                                                                                                                                                                                                                 |
+| ---------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /noticias?tagId=`                   | qualquer autenticado | `200` paginado (`limit` 1–50), só publicadas por `publicadaEm` desc (desempate por `id`), com `resumo` (até 160 caracteres em texto puro); `tagId` filtra por tag (RF10), inexistente ou de outra atlética → lista vazia |
+| `GET /noticias/:id`                      | qualquer autenticado | `200` com `conteudo`; rascunho, excluída ou de outra atlética → `404`                                                                                                                                                    |
+| `GET /tags?q=&emUso=`                    | qualquer autenticado | `200` paginado, por nome, com `totalNoticias` (só publicadas); `emUso` (padrão `true`) traz só tags com notícia publicada; `emUso=false` vale da Diretoria para cima e é ignorado para o Atleta (RN24)                   |
+| `GET /painel/noticias?status=&q=&tagId=` | DIRETOR              | `200` paginado, rascunhos e publicadas por `atualizadoEm` desc; `q` busca no título sem acento nem caixa; `tagId` filtra por tag                                                                                         |
+| `GET /painel/noticias/:id`               | DIRETOR              | `200` com `conteudo` e `autor`                                                                                                                                                                                           |
+| `POST /painel/noticias`                  | DIRETOR              | `201`; `publicar: true` cria já publicada; `tags` opcional                                                                                                                                                               |
+| `PATCH /painel/noticias/:id`             | DIRETOR              | `200`; `titulo`, `conteudo`, `imagemCapaKey` (`null` remove), `tags`; publicada mantém status e `publicadaEm`                                                                                                            |
+| `POST /painel/noticias/:id/publicar`     | DIRETOR              | `200`, idempotente; `422 CAPA_OBRIGATORIA` / `CONTEUDO_OBRIGATORIO` (também ao editar publicada)                                                                                                                         |
+| `POST /painel/noticias/:id/despublicar`  | DIRETOR              | `200`, idempotente; `publicadaEm` é mantida                                                                                                                                                                              |
+| `DELETE /painel/noticias/:id`            | PRESIDENTE           | `204` (exclusão lógica, em qualquer status)                                                                                                                                                                              |
 
 - **Concorrência:** toda escrita bloqueia a linha (`SELECT ... FOR UPDATE`, com atlética e `excluidoEm IS NULL` no SQL); publicar e despublicar usam `updateMany` condicionado ao status. Dois cliques ou dois diretores geram uma publicação só.
 - **Capa:** `UploadsService.validarKey` (finalidade `NOTICIA`) só quando a chave muda; a anterior sai do R2 via `aposCommit` ao trocar ou remover. A exclusão lógica mantém a imagem.
+- **Tags:** `tags` são até 5 nomes (2–30 caracteres: letras, números, espaço e hífen); a tag é criada na atlética se não existir e reaproveitada sem diferenciar acentos nem maiúsculas (`nomeNormalizado`). No `PATCH`, `tags` substitui o conjunto (`[]` remove todas; omitido mantém as atuais).
 - **`noticia.publicada { atleticaId, noticiaId, autorId }`** só na primeira publicação (`autorId` = quem publicou); republicar mantém `publicadaEm` e não emite.
-- **Auditoria** (entidade `Noticia`): `NOTICIA_CRIADA` (`{ titulo, status }`), `NOTICIA_ALTERADA` (título e os indicadores `conteudoAlterado`/`capaAlterada`, nunca o texto nem a chave), `NOTICIA_PUBLICADA` (`contexto.primeiraPublicacao`), `NOTICIA_DESPUBLICADA` e `NOTICIA_EXCLUIDA`.
+- **Auditoria** (entidade `Noticia`): `NOTICIA_CRIADA` (`{ titulo, status, tagIds? }`), `NOTICIA_ALTERADA` (título, `tagIds` quando as tags mudam e os indicadores `conteudoAlterado`/`capaAlterada`, nunca o texto nem a chave), `NOTICIA_PUBLICADA` (`contexto.primeiraPublicacao`), `NOTICIA_DESPUBLICADA` e `NOTICIA_EXCLUIDA`.
 - Fábricas: `criarNoticia` e `chaveDeCapa` em `test/fabricas/noticias.ts`.
 
 ## Banners (`src/modules/banners`)
@@ -647,14 +666,18 @@ A avaliação (`SolicitacoesPainelService`) usa `updateManyAndReturn` com `statu
 
 Jogos e treinos avulsos (épico #19; escrita da #70). Schemas (`criarEventoSchema`, união discriminada por `tipo`; `editarEventoSchema`) e `EventoDto` em `@atletica/shared` (`eventos/`): `inicio` ISO com fuso entre hoje − 365 e hoje + 730 dias, `local` 2–120, `observacoes` até 500 (vazio → `null`). A modalidade é a do time (RN10). Exclusão **lógica** (`excluidoEm`): toda leitura e escrita filtra `naoExcluido`.
 
-| Rota                         | Papel mínimo | Resposta                                                                                                                                      |
-| ---------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /eventos`              | DIRETOR      | `201 EventoDto` em `AGENDADO`; `422 TIME_INVALIDO`/`TIME_INATIVO`/`MODALIDADE_INATIVA`/`ADVERSARIO_INVALIDO`/`MODALIDADES_DIFERENTES`         |
-| `PATCH /eventos/:id`         | DIRETOR      | `200`; `CANCELADO` → `422 EVENTO_CANCELADO`; `FINALIZADO` só `observacoes`; trocar `timeId` com participação → `409 EVENTO_COM_PARTICIPACOES` |
-| `POST /eventos/:id/cancelar` | DIRETOR      | `200 { eventoIds, status: 'CANCELADO' }`; `422 EVENTO_FINALIZADO`/`EVENTO_JA_CANCELADO`                                                       |
-| `DELETE /eventos/:id`        | PRESIDENTE   | `204`; com participação ou resultado → `409 EVENTO_COM_DEPENDENCIAS` (`details` em `participacoes`/`resultado`)                               |
+| Rota                         | Papel mínimo         | Resposta                                                                                                                                                                                                                                                                                                                             |
+| ---------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /eventos`               | qualquer autenticado | `200` paginado (`limit` 1–50); filtros `periodo` (`PROXIMOS` padrão, `PASSADOS`, `TODOS`; RN18), `tipo`, `modalidadeId` (do time, RN19), `timeId`, `status` (lista por vírgula), `resultado` (`PENDENTE`/`REGISTRADO`, só jogos `FINALIZADO`), `serieId`, `aPartirDe`, `confirmadoPorMim`, `incluirInativos` (só Diretoria), `ordem` |
+| `GET /eventos/:id`           | qualquer autenticado | `200` com `contagem` e `confirmados` do elenco atual, `podeResponder` e `motivoBloqueioResposta` (RN30)                                                                                                                                                                                                                              |
+| `POST /eventos`              | DIRETOR              | `201 EventoDto` em `AGENDADO`; `422 TIME_INVALIDO`/`TIME_INATIVO`/`MODALIDADE_INATIVA`/`ADVERSARIO_INVALIDO`/`MODALIDADES_DIFERENTES`                                                                                                                                                                                                |
+| `PATCH /eventos/:id`         | DIRETOR              | `200`; `CANCELADO` → `422 EVENTO_CANCELADO`; `FINALIZADO` só `observacoes`; trocar `timeId` com participação → `409 EVENTO_COM_PARTICIPACOES`                                                                                                                                                                                        |
+| `POST /eventos/:id/cancelar` | DIRETOR              | `200 { eventoIds, status: 'CANCELADO' }`; `422 EVENTO_FINALIZADO`/`EVENTO_JA_CANCELADO`                                                                                                                                                                                                                                              |
+| `PATCH /eventos/:id/status`  | DIRETOR              | `{ status }` → `200 { id, status, statusAnterior }`; mesmo status → `200` sem efeito; fora da máquina de estados → `422 TRANSICAO_INVALIDA`; `EM_ANDAMENTO → AGENDADO` exige o evento sem presença e `FINALIZADO → EM_ANDAMENTO`, o jogo sem resultado; destino `CANCELADO` faz o cancelamento acima; `409 CONFLITO_STATUS`          |
+| `PUT /eventos/:id/resultado` | DIRETOR              | `{ placarTime, placarAdversario, finalizar? }` (0–999) → `200 EventoDto`; `resultado` calculado no servidor (RN17); jogo não `FINALIZADO` exige `finalizar: true` (UC17 A1); mesmo placar → `200` sem efeito; `422 EVENTO_NAO_E_JOGO`/`EVENTO_CANCELADO`/`EVENTO_NAO_FINALIZADO`; `409 CONFLITO_STATUS`/`CONFLITO_CONCORRENTE`       |
+| `DELETE /eventos/:id`        | PRESIDENTE           | `204`; com participação ou resultado → `409 EVENTO_COM_DEPENDENCIAS` (`details` em `participacoes`/`resultado`)                                                                                                                                                                                                                      |
 
-As regras que dependem do banco ficam no `EventosValidator`, chamado dentro da transação. `EventosService.cancelar(tx, eventoIds, usuario, { statusAtual?, contexto? })` cancela, na transação de quem chama, os eventos `AGENDADO`/`EM_ANDAMENTO`, audita um `EVENTO_CANCELADO` por evento e devolve os ids afetados; quem chama emite `evento.cancelado` uma vez (reutilizado pela #20 e pela #73). Auditoria: `EVENTO_CRIADO`, `EVENTO_ALTERADO` (só campos alterados), `EVENTO_CANCELADO`, `EVENTO_EXCLUIDO`. Eventos de domínio após o commit: `evento.criado`, `evento.alterado` (só se `inicio` ou `local` mudaram) e `evento.cancelado`; a exclusão não emite.
+As regras que dependem do banco ficam no `EventosValidator`, chamado dentro da transação. `EventosService.cancelar(tx, eventoIds, usuario, { statusAtual?, contexto? })` cancela, na transação de quem chama, os eventos `AGENDADO`/`EM_ANDAMENTO`, audita um `EVENTO_CANCELADO` por evento e devolve os ids afetados; quem chama emite `evento.cancelado` uma vez (reutilizado pela #20 e pela #73). Auditoria: `EVENTO_CRIADO`, `EVENTO_ALTERADO` (só campos alterados), `EVENTO_STATUS_ALTERADO` (`{ antes: { status }, depois: { status } }`), `EVENTO_CANCELADO`, `RESULTADO_REGISTRADO`/`RESULTADO_CORRIGIDO` (só o placar alterado) e `EVENTO_EXCLUIDO`. Eventos de domínio após o commit: `evento.criado`, `evento.alterado` (no `PATCH /eventos/:id`, só se `inicio` ou `local` mudaram; na troca de status, com `campos: ['status']`), `evento.cancelado` e `evento.resultadoRegistrado { atleticaId, eventoId, autorId }` (só no primeiro registro do placar, não na correção); a exclusão não emite.
 
 Fábricas (`test/fabricas/eventos.ts`): `criarEvento({ atleticaId, ...campos, participantes? })` (TREINO por padrão, `AGENDADO` amanhã; cria time, adversário da mesma modalidade e autor quando faltam; valores informados, inclusive `null`, vão direto ao banco), `criarJogo`, `criarTreino` e `criarParticipacoes(evento, [{ usuarioId, confirmado?, presente? }])`.
 
@@ -699,12 +722,14 @@ Chamada da diretoria (RF33, RN31, UC18). `registrarPresencasSchema` e `ListaPres
 
 `NotificacoesModule` (#87) reúne dispositivos, envio e as preferências (#37). Schemas, DTO e `rotaNotificacao()` em `@atletica/shared` (`notificacoes/`).
 
-| Rota                          | Papel mínimo         | Resposta                                                                                                    |
-| ----------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `POST /me/dispositivos`       | qualquer autenticado | `200 { id, ultimoUsoEm }`; upsert por `tokenPush` (token de outra conta passa para a atual), grava a sessão |
-| `DELETE /me/dispositivos/:id` | qualquer autenticado | `204`; de outro usuário ou inexistente → `404 NOT_FOUND`                                                    |
-| `POST /avisos`                | DIRETOR              | `202 { avisoId, destinatarios, enviadoEm }`; aviso manual (#38)                                             |
-| `GET /avisos/alcance`         | DIRETOR              | `200 { destinatarios }`; mesmo filtro do envio, sem enviar                                                  |
+| Rota                                 | Papel mínimo         | Resposta                                                                                                                                                                                      |
+| ------------------------------------ | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /me/dispositivos`              | qualquer autenticado | `200 { id, ultimoUsoEm }`; upsert por `tokenPush` (token de outra conta passa para a atual), grava a sessão                                                                                   |
+| `DELETE /me/dispositivos/:id`        | qualquer autenticado | `204`; de outro usuário ou inexistente → `404 NOT_FOUND`                                                                                                                                      |
+| `GET /me/preferencias-notificacao`   | qualquer autenticado | `200 { pushAtivo, novosEventos, alteracoesEventos, lembretes, antecedenciaLembreteHoras, resultados, noticias, solicitacoes, avisos }` (`no-store`); sem registro, cria com os padrões (UC12) |
+| `PATCH /me/preferencias-notificacao` | qualquer autenticado | `200` com o objeto completo; só os campos do corpo mudam; corpo vazio ou `antecedenciaLembreteHoras` fora de 1, 2, 6 e 24 → `400`; o `CARGO` não tem preferência (RN35)                       |
+| `POST /avisos`                       | DIRETOR              | `202 { avisoId, destinatarios, enviadoEm }`; aviso manual (#38)                                                                                                                               |
+| `GET /avisos/alcance`                | DIRETOR              | `200 { destinatarios }`; mesmo filtro do envio, sem enviar                                                                                                                                    |
 
 **Contrato exportado** (para #89, #90 e #38):
 
@@ -734,6 +759,20 @@ destinatarios.elencoDoTime(timeId) / diretoria(atleticaId) / todosDaAtletica(atl
 | `usuario.papelAlterado`      | o usuário afetado            | `CARGO`              | `/perfil`                                       |
 
 `evento.alterado` só notifica com `inicio` ou `local` em `campos` (`["status"]` não notifica — §11.10).
+
+### Lembretes (#90, `lembretes/`)
+
+`LembretesService` cria três filas no `onModuleInit`:
+
+| Fila                               | Política    | Faz                                                                                                                                                                                                            |
+| ---------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `notificacao.reconciliar`          | `exclusive` | Cron `*/15 * * * *`: em cada atlética com app, agenda os jobs dos eventos `AGENDADO`, não excluídos, que começam nas próximas 48 h                                                                             |
+| `notificacao.lembrete`             | `exclusive` | `{ atleticaId, eventoId, horas, inicioPrevisto }`, um job por antecedência (1, 2, 6 e 24 h antes); notifica o elenco atual que confirmou e escolheu essa antecedência (sem preferência gravada, vale a padrão) |
+| `notificacao.confirmacao-pendente` | `exclusive` | `{ atleticaId, eventoId, inicioPrevisto }`, 24 h antes, para o elenco atual sem resposta; evento criado com menos de 24 h de antecedência não recebe                                                           |
+
+- **Retry:** `notificacao.lembrete` e `notificacao.confirmacao-pendente` usam `retryLimit: 3` com `retryBackoff`; `notificacao.reconciliar` fica com os padrões do pg-boss.
+- **Agendamento:** `startAfter` = início − antecedência (horários já passados são pulados) e `singletonKey = <tipo>:<eventoId>:<h>:<inicioISO>`: com a política `exclusive`, reconciliar de novo não duplica, e mudar o início gera chaves novas. Além do cron, o `LembretesOuvinte` reconcilia na hora os eventos de `evento.criado` (a série inteira, com `serieId`) e de `evento.alterado` (exceto quando só o `status` mudou).
+- **Execução:** alteração e cancelamento não apagam jobs; o job se descarta (log `Job obsoleto descartado`) se o evento não existe, foi excluído, não está `AGENDADO`, já começou ou tem `inicio` diferente do `inicioPrevisto`. O envio usa `notificar()` com categoria `LEMBRETES`, `url` do evento e `ttl` até o início.
 
 ## Senhas (`src/infra/senha`)
 
@@ -819,12 +858,12 @@ Nível: `info`; `warn` para 4xx; `error` para 5xx; `debug` para `GET /api/v1/hea
 - `redact` (`[REDACTED]`) em `authorization`, `cookie`, `senha`, `senhaAtual`, `novaSenha`, `confirmacaoSenha`, `refreshToken`, `accessToken`, `codigo`, `tokenPush` e `email`, no primeiro nível e um nível abaixo (`{ corpo: { senha } }`), além de `req.body.senha`, `req.body.refreshToken`, `res.body.accessToken` e `res.body.refreshToken` (#57; `test/auth/logs-sem-segredos.e2e-spec.ts` garante que senha e tokens não aparecem no log). Mais fundo que isso não é redigido: não logue objetos de entrada inteiros.
 - Consultas Prisma acima de **500 ms** geram `warn` `"Consulta lenta"` com `model`, `operation` e `durationMs`, sem os parâmetros.
 
-**Onde ver na Railway:** serviço da API → aba _Deployments_ → _View logs_ (ou _Observability_). Filtre por `@requestId:<uuid>` ou `@level:50` (erros). A retenção é a do plano da Railway.
+**Onde ver no Render:** serviço da API → _Logs_. Busque pelo `requestId` ou por `"level":50` (erros). A retenção é a do plano do Render.
 
 ### Sentry
 
 - `src/instrument.ts` é a **primeira linha** do `main.ts` e chama `Sentry.init` só se `SENTRY_DSN` estiver definida (lê o `.env` como o `ConfigModule`). Sem DSN, nada é enviado.
-- `environment` = `APP_ENV`; `release` = `api@<versao>+<commit>` (7 primeiros caracteres de `GIT_COMMIT_SHA`, ou de `RAILWAY_GIT_COMMIT_SHA`; `desconhecido` sem nenhuma das duas).
+- `environment` = `APP_ENV`; `release` = `api@<versao>+<commit>` (7 primeiros caracteres de `GIT_COMMIT_SHA`, ou de `RENDER_GIT_COMMIT`; `desconhecido` sem nenhuma das duas).
 - **Só 5xx** vão ao Sentry, capturados pelo filtro global (`capturarErroHttp`) com tags `requestId`, `route`, `atleticaId` e usuário só com `id`. 4xx nunca.
 - Dados pessoais: `dataCollection` mínimo (sem corpos, cookies, query string, variáveis locais dos frames, dados de usuário automáticos — o SDK 11 substituiu `sendDefaultPii` por essa opção) e `beforeSend` remove `request.data`, cookies e `Authorization`, troca e-mails por `[email]` em `message`, `extra` e na mensagem da exceção e deixa o usuário só com `id`.
 - Jobs (`@nestjs/schedule` #58, pg-boss #86): capture o erro com `capturarErroJob(nome, erro, contexto)` (tag `job=<nome>`); `contexto` vai para `extra`, sem dado pessoal.
@@ -845,13 +884,14 @@ Público (`@Publico()`), usado pelo healthcheck do deploy e pelo monitor de upti
 | banco responde   | `200`  | `{ "status": "ok", "versao": "0.0.0", "commit": "a1b2c3d", "banco": "ok" }`       |
 | falha ou timeout | `503`  | `{ "status": "erro", "versao": "...", "commit": "...", "banco": "indisponivel" }` |
 
-- `versao` vem do `package.json` da API; `commit`, dos 7 primeiros caracteres de `GIT_COMMIT_SHA` (ou `RAILWAY_GIT_COMMIT_SHA`; `desconhecido` sem nenhuma das duas).
+- `versao` vem do `package.json` da API; `commit`, dos 7 primeiros caracteres de `GIT_COMMIT_SHA` (ou `RENDER_GIT_COMMIT`; `desconhecido` sem nenhuma das duas).
 - O `503` **não** usa o formato de erro padrão (é lido por monitores, não pelo app) e não expõe o motivo da falha, que vai só para o log (`warn`).
 - O log de acesso da rota é `debug` (veja [Log de acesso](#log-de-acesso)).
+- **Homologação no Render:** o plano gratuito hiberna o serviço após 15 min sem tráfego. Um cron job no cron-job.org chama `GET /api/v1/health` a cada 10 min para manter a API acordada, o que também mantém os jobs do pg-boss disparando (eles rodam no processo da API).
 
 ### `trust proxy`
 
-`configurarApp` liga `trust proxy` com **1 salto** (`SALTOS_PROXY_CONFIAVEIS`): a borda da Railway. `req.ip` é o último IP do `X-Forwarded-For`, o adicionado pelo proxy; IPs que o cliente forjar antes dele são ignorados. Se surgir outro proxy na frente (CDN), aumente o número.
+`configurarApp` liga `trust proxy` com **1 salto** (`SALTOS_PROXY_CONFIAVEIS`): a borda da hospedagem. `req.ip` é o último IP do `X-Forwarded-For`, o adicionado pelo proxy; IPs que o cliente forjar antes dele são ignorados. Se surgir outro proxy na frente (CDN), aumente o número.
 
 ### Encerramento
 
@@ -863,7 +903,7 @@ Público (`@Publico()`), usado pelo healthcheck do deploy e pelo monitor de upti
 
 - `build`: `pnpm install --frozen-lockfile` só da API e do shared, client Prisma, build dos dois e `pnpm deploy --prod` para uma árvore enxuta. O `prisma.config.ts` é transpilado para `prisma.config.mjs`.
 - `runtime`: `node:24-slim` + OpenSSL, usuário `node`, `NODE_ENV=production`, `HEALTHCHECK` no `/health`, `CMD ["node", "dist/main.js"]`. Leva `dist/`, as dependências de produção, `prisma/schema.prisma` e `prisma/migrations` — sem fontes `.ts`, devDependencies ou `.env`.
-- `prisma` e `dotenv` são dependências de produção para o `migrate deploy` rodar dentro da imagem (pre-deploy, #47), com o `schema-engine` já incluído (sem download na hora).
+- `prisma` e `dotenv` são dependências de produção para o `migrate deploy` rodar dentro da imagem (no `dockerCommand` do `render.yaml`, antes de subir a API; #47), com o `schema-engine` já incluído (sem download na hora).
 - Tamanho: ~1 GB descompactado, quase todo do CLI do Prisma e do `@sentry/nestjs`. É o custo de rodar o `migrate deploy` de dentro da imagem.
 
 ```bash
@@ -892,4 +932,4 @@ curl http://localhost:3000/api/v1/health
 
 No Linux, acrescente `--add-host=host.docker.internal:host-gateway` aos `docker run`.
 
-Na Railway, `apps/api/railway.json` define o build por este Dockerfile, o pre-deploy `node node_modules/prisma/build/index.js migrate deploy` e o healthcheck em `/api/v1/health`. O deploy é feito pelo workflow `deploy-api.yml` (runbook em `docs/runbooks/infra-railway-r2.md`).
+No Render, o `render.yaml` da raiz define o build por este Dockerfile, o comando de início (`node node_modules/prisma/build/index.js migrate deploy` e, em seguida, `node dist/main.js`) e o healthcheck em `/api/v1/health`. O deploy é feito pelo workflow `deploy-api.yml` (runbook em `docs/runbooks/infra-render-neon-r2.md`).

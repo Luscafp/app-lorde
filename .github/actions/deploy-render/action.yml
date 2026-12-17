@@ -1,0 +1,38 @@
+name: Deploy no Render
+description: Aciona o deploy hook do serviço da API no Render para o commit e aguarda o /health com ele.
+
+inputs:
+  ambiente:
+    description: Ambiente do deploy (homologacao | producao).
+    required: true
+  deploy-hook-url:
+    description: URL do deploy hook do serviço no Render (segredo do environment).
+    required: true
+  url-api:
+    description: URL base da API no ambiente (sem /api/v1).
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Acionar o deploy
+      shell: bash
+      env:
+        DEPLOY_HOOK_URL: ${{ inputs.deploy-hook-url }}
+      run: |
+        [ -n "$DEPLOY_HOOK_URL" ] || { echo "::error::segredo RENDER_DEPLOY_HOOK_URL do environment não definido"; exit 1; }
+        status=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 -X POST "$DEPLOY_HOOK_URL&ref=$GITHUB_SHA")
+        case "$status" in
+          200 | 202) echo "Render aceitou o deploy de ${GITHUB_SHA:0:7} (HTTP $status)." ;;
+          *) echo "::error::Render recusou o deploy hook (HTTP $status)."; exit 1 ;;
+        esac
+    - name: Aguardar /health
+      shell: bash
+      env:
+        API_URL: ${{ inputs.url-api }}
+        AMBIENTE: ${{ inputs.ambiente }}
+        TENTATIVAS: '20'
+      run: |
+        [ -n "$API_URL" ] || { echo "::error::variável API_URL do environment não definida"; exit 1; }
+        .github/scripts/aguardar-health.sh "$API_URL" "$GITHUB_SHA"
+        echo "Deploy de \`${GITHUB_SHA:0:7}\` em **$AMBIENTE**: $API_URL/api/v1/health" >>"$GITHUB_STEP_SUMMARY"

@@ -29,7 +29,7 @@ export const MODALIDADES_BASICAS = [
   { nome: 'E-sports', icone: 'gamepad-variant' },
 ] as const
 
-// Banco remoto (Neon, Railway) soma latência a cada query; o padrão de 5 s não basta para a demo.
+// Banco remoto (Neon) soma latência a cada query; o padrão de 5 s não basta para a demo.
 const TRANSACAO_SEED = { maxWait: 10_000, timeout: 120_000 }
 
 export interface ResumoSeed {

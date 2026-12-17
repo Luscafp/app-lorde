@@ -1,5 +1,7 @@
 # Prompts para o Figma Make — telas faltantes do protótipo
 
+> **Histórico.** Baseado na v1.2 do Documento de Requisitos. Onde divergir da versão atual do documento (`docs/Documento_Requisitos-Aplicativo.docx`), prevalece a versão atual.
+
 Base: Documento de Requisitos v1.2. Cole os prompts **em sequência, no mesmo projeto do protótipo atual**, esperando cada um terminar antes do próximo. Dividir em três etapas evita que o Figma Make perca instruções.
 
 ---

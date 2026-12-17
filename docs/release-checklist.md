@@ -14,7 +14,7 @@ Versão: `vX.Y.Z` · Data: `AAAA-MM-DD` · Responsável pela release: `@...`
       Origem: #47, #92 · Responsável: humano.
 - [ ] **3. Desempenho** — teste de carga k6 aprovado (p95 consultas < 500 ms, p95 gravações < 1 s, erro < 1%, checks > 99%) com o `resultado.json` anexado; abertura a frio ≤ 3 s no aparelho de 2 GB registrada.
       Origem: #83 (scripts, `tests/carga/README.md`), #82 (span de abertura), #95 (execução) · Responsável: humano.
-- [ ] **4. Validação funcional** — diretoria valida o APK `preview` com o roteiro dos UCs do MVP; aceite registrado.
+- [ ] **4. Validação funcional** — diretoria valida o APK `apresentacao` (aponta para a API de homologação no Render) com o roteiro dos UCs do MVP; aceite registrado. O `preview` ainda aponta para um host placeholder (`*.preencher.invalid`) e não serve para essa validação.
       Origem: #95 · Responsável: humano.
 - [ ] **5. Backup** — backup de produção verificado e último teste de restauração há ≤ 30 dias (RNF10).
       Origem: #47, #92 · Responsável: humano.
@@ -28,7 +28,7 @@ Versão: `vX.Y.Z` · Data: `AAAA-MM-DD` · Responsável pela release: `@...`
       Origem: #82 (versionamento), #46 (`/health`) · Responsável: agente (prepara versão e notas); humano (cria a tag).
 - [ ] **10. Build de produção** — build gerado; instalação testada em Android 8.0 (API 26) e no aparelho de 2 GB.
       Origem: #82 (configuração), #95 (build e instalação) · Responsável: humano.
-- [ ] **11. Plano de rollback** — OTA anterior republicável (`eas update:republish`); imagem Docker anterior da API reimplantável na Railway.
+- [ ] **11. Plano de rollback** — OTA anterior republicável (`eas update:republish`); deploy anterior da API reimplantável no Render (_Deploys → Rollback_; no plano gratuito, só os dois deploys anteriores).
       Origem: #82 (OTA), #47 (deploy da API) · Responsável: humano.
 
 ## Evidências

@@ -20,7 +20,7 @@ RUN pnpm --filter @atletica/shared build && pnpm --filter api build
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
     pnpm --filter api deploy --prod --legacy /out
 # O deploy pode reaproveitar do store o schema-engine de outra variante de OpenSSL; baixa o certo
-# para o `migrate deploy` não depender de rede no pre-deploy.
+# para o `migrate deploy` do `dockerCommand` (render.yaml) não depender de rede.
 RUN rm -f /out/node_modules/.pnpm/@prisma+engines@*/node_modules/@prisma/engines/schema-engine-* \
     && node /out/node_modules/.pnpm/@prisma+engines@*/node_modules/@prisma/engines/scripts/postinstall.js
 # O Prisma CLI só lê o config em JS na imagem (sem fontes .ts).

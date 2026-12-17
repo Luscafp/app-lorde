@@ -9,11 +9,11 @@ const { version } = JSON.parse(
 
 export const VERSAO_API = version
 
-export type EnvCommit = Partial<Pick<Env, 'GIT_COMMIT_SHA' | 'RAILWAY_GIT_COMMIT_SHA'>>
+export type EnvCommit = Partial<Pick<Env, 'GIT_COMMIT_SHA' | 'RENDER_GIT_COMMIT'>>
 
-/** SHA curto do build (`GIT_COMMIT_SHA` ou `RAILWAY_GIT_COMMIT_SHA`); `desconhecido` sem nenhuma. */
+/** SHA curto do build (`GIT_COMMIT_SHA` ou `RENDER_GIT_COMMIT`); `desconhecido` sem nenhuma. */
 export function commitApi(env: EnvCommit): string {
-  return (env.GIT_COMMIT_SHA ?? env.RAILWAY_GIT_COMMIT_SHA)?.slice(0, 7) ?? 'desconhecido'
+  return (env.GIT_COMMIT_SHA || env.RENDER_GIT_COMMIT)?.slice(0, 7) || 'desconhecido'
 }
 
 /** `<versao>+<commit>`, usado no log e no `release` do Sentry. */

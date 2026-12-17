@@ -12,7 +12,7 @@ export const PREFIXO_API = 'api/v1'
 export const ROTA_DOCS = 'api/docs'
 /** Imagens não passam pela API (#9); corpos maiores respondem 413. */
 export const LIMITE_CORPO = '100kb'
-/** Só o proxy da Railway é confiável: `req.ip` é o último IP do `X-Forwarded-For`, não forjável. */
+/** Só o proxy da hospedagem é confiável: `req.ip` é o último IP do `X-Forwarded-For`, não forjável. */
 export const SALTOS_PROXY_CONFIAVEIS = 1
 
 /**

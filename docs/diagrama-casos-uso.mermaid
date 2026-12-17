@@ -28,6 +28,7 @@ flowchart LR
         direction TB
         UC23(["UC23 Gerenciar Usuários"])
         UC24(["UC24 Gerenciar Cargos"])
+        UC26(["UC26 Consultar Auditoria"])
     end
 
     Atleta --- Conta
@@ -35,6 +36,7 @@ flowchart LR
     Diretoria --- Gestao
     Presidencia --- UC23
     Presidencia --- UC24
+    Presidencia --- UC26
 
     classDef ator fill:#003366,color:#ffffff,stroke:#003366
     class Atleta,Diretoria,Presidencia,Admin ator

@@ -39,7 +39,7 @@ import { UsuariosModule } from './modules/usuarios/usuarios.module'
           LOG_LEVEL: config.get('LOG_LEVEL', { infer: true }),
           APP_ENV: config.get('APP_ENV', { infer: true }),
           GIT_COMMIT_SHA: config.get('GIT_COMMIT_SHA', { infer: true }),
-          RAILWAY_GIT_COMMIT_SHA: config.get('RAILWAY_GIT_COMMIT_SHA', { infer: true }),
+          RENDER_GIT_COMMIT: config.get('RENDER_GIT_COMMIT', { infer: true }),
         }),
     }),
     ContextoModule,

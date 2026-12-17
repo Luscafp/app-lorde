@@ -58,11 +58,11 @@ export const envSchema = z
         .default('true')
         .transform((valor) => valor === 'true'),
     ),
-    // Token do Expo Push Service (#87, "Enhanced Security for Push"); valor real na Railway (#96).
+    // Token do Expo Push Service (#87, "Enhanced Security for Push"); valor real no Render (#96).
     EXPO_ACCESS_TOKEN: vazioComoAusente(z.string().trim().optional()),
-    // Commit do build (#46): build-arg do `docker build`; a Railway define RAILWAY_GIT_COMMIT_SHA.
+    // Commit do build (#46): build-arg do `docker build`; o Render define RENDER_GIT_COMMIT.
     GIT_COMMIT_SHA: vazioComoAusente(z.string().trim().optional()),
-    RAILWAY_GIT_COMMIT_SHA: vazioComoAusente(z.string().trim().optional()),
+    RENDER_GIT_COMMIT: vazioComoAusente(z.string().trim().optional()),
   })
   .refine(...appEnvExigidaEmProducao)
   .refine((env) => env.EMAIL_PROVIDER !== 'resend' || env.RESEND_API_KEY !== undefined, {

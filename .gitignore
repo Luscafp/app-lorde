@@ -33,3 +33,5 @@ apps/api/src/generated/
 
 # Credenciais do Firebase (build local de notificações)
 google-services.json
+
+.tmp/

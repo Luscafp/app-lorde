@@ -3,18 +3,19 @@ flowchart TB
         App["App React Native + Expo<br/>(Expo Router, TanStack Query)"]
     end
 
-    subgraph Nuvem["Hospedagem (Railway)"]
+    subgraph Render["Render (Docker)"]
         API["API REST Node.js + NestJS<br/>/api/v1 · OpenAPI"]
-        Fila["Fila e agendamentos<br/>(pg-boss)"]
-        DB[("PostgreSQL")]
+        Fila["Fila (pg-boss) + cron (@nestjs/schedule),<br/>no processo da API"]
     end
 
+    DB[("Neon<br/>PostgreSQL 18")]
     R2[("Cloudflare R2<br/>imagens")]
     Push["Expo Push Service<br/>→ Firebase Cloud Messaging"]
     Mail["Resend<br/>(e-mail transacional)"]
     Sentry["Sentry<br/>(erros app e API)"]
     GH["GitHub Actions<br/>CI/CD + backup diário"]
     EAS["EAS Build / Update"]
+    Cron["cron-job.org<br/>(keep-alive do plano free)"]
 
     App -- "HTTPS + JWT" --> API
     App -- "upload via URL pré-assinada" --> R2
@@ -27,6 +28,7 @@ flowchart TB
     API --> Mail
     App -.-> Sentry
     API -.-> Sentry
+    Cron -. "GET /api/v1/health a cada 10 min" .-> API
     GH -. "deploy" .-> API
     GH -. "pg_dump criptografado" .-> R2
     EAS -. "APK/AAB e OTA" .-> App

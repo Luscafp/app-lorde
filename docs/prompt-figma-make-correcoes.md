@@ -1,5 +1,7 @@
 # Prompts para o Figma Make — correções do protótipo
 
+> **Histórico.** Baseado na v1.2 do Documento de Requisitos. Onde divergir da versão atual do documento (`docs/Documento_Requisitos-Aplicativo.docx`), prevalece a versão atual.
+
 Base: Documento de Requisitos v1.2 e a análise do protótipo gerado pelos prompts de `prompt-figma-make-telas.md`. Cole os prompts **em sequência, no mesmo projeto do protótipo atual**, esperando cada um terminar antes do próximo. O Prompt 1 muda o modelo de dados e precisa vir primeiro; os demais dependem dele.
 
 Ao final há um roteiro de verificação para conferir se cada correção foi aplicada.

@@ -14,22 +14,25 @@ Copie `.env.example` para `.env`. Variáveis `EXPO_PUBLIC_*` são embutidas no b
 
 Novas variáveis entram em `env.d.ts` (tipagem) e em `src/config/ambiente.ts`. Feature flags versionadas ficam em `src/config/features.ts` (convenções §10.7).
 
-O `app.config.ts` valida as variáveis com Zod e recusa resolver a configuração (mensagem no `expo start`/`eas build`) se `EXPO_PUBLIC_AMBIENTE` não for `development | homologacao | producao` ou se `EXPO_PUBLIC_API_URL` não for URL (`https://` obrigatório fora de `development`). `pnpm --filter mobile config:verificar` resolve os três ambientes com `expo config --type public` (roda na CI).
+O `app.config.ts` valida as variáveis com Zod e recusa resolver a configuração (mensagem no `expo start`/`eas build`) se `EXPO_PUBLIC_AMBIENTE` não for `development | homologacao | producao` ou se `EXPO_PUBLIC_API_URL` não for URL (`https://` obrigatório fora de `development`). `pnpm --filter mobile config:verificar` resolve, com `expo config --type public`, cada perfil do `eas.json` (hoje 5) com o `env` dele, inclusive o herdado por `extends` (roda na CI).
 
 ## Release — EAS Build e EAS Update (#82)
 
 ### Ambientes e perfis (`eas.json`)
 
-| Perfil           | Saída           | Distribuição | Canal OTA     | `EXPO_PUBLIC_AMBIENTE` | Nome / pacote                                          |
-| ---------------- | --------------- | ------------ | ------------- | ---------------------- | ------------------------------------------------------ |
-| `development`    | APK, dev client | internal     | `development` | `development`          | `NOME_APP` / `IDENTIFICADOR_ANDROID`                   |
-| `preview`        | APK             | internal     | `homologacao` | `homologacao`          | `NOME_APP (Homolog)` / `IDENTIFICADOR_ANDROID.homolog` |
-| `production`     | AAB             | store        | `producao`    | `producao`             | `NOME_APP` / `IDENTIFICADOR_ANDROID`                   |
-| `production-apk` | APK             | internal     | `producao`    | `producao`             | `NOME_APP` / `IDENTIFICADOR_ANDROID`                   |
+| Perfil           | Saída           | Distribuição | Canal OTA      | `EXPO_PUBLIC_AMBIENTE` | Nome / pacote                                          |
+| ---------------- | --------------- | ------------ | -------------- | ---------------------- | ------------------------------------------------------ |
+| `development`    | APK, dev client | internal     | `development`  | `development`          | `NOME_APP` / `IDENTIFICADOR_ANDROID`                   |
+| `preview`        | APK             | internal     | `homologacao`  | `homologacao`          | `NOME_APP (Homolog)` / `IDENTIFICADOR_ANDROID.homolog` |
+| `apresentacao`   | APK             | internal     | `apresentacao` | `homologacao`          | `NOME_APP (Homolog)` / `IDENTIFICADOR_ANDROID.homolog` |
+| `production`     | AAB             | store        | `producao`     | `producao`             | `NOME_APP` / `IDENTIFICADOR_ANDROID`                   |
+| `production-apk` | APK             | internal     | `producao`     | `producao`             | `NOME_APP` / `IDENTIFICADOR_ANDROID`                   |
 
 - Homologação tem pacote, nome e ícone (`assets/*-homolog.png`) próprios: as duas versões ficam instaladas lado a lado.
-- Nome, pacote base e id do projeto EAS ficam no topo do `app.config.ts` (decisões da #97). O id do projeto (`ID_PROJETO_EAS`) é um placeholder até o `eas init` da #95.
-- URLs da API de homologação e produção no `eas.json` são placeholders (`*.preencher.invalid`), trocados na #92/#95; o DSN do Sentry fica vazio (desligado) até a #93/#95.
+- `apresentacao` estende o `preview` e aponta para a API de homologação no Render. Como usa o mesmo pacote, substitui o `preview` no aparelho.
+- Nome, pacote base e id do projeto EAS ficam no topo do `app.config.ts` (decisões da #97). O id do projeto (`ID_PROJETO_EAS`) é o gerado pelo `eas init` na #95.
+- As URLs da API de `preview` e `production` no `eas.json` ainda são placeholders (`*.preencher.invalid`); `development` usa `localhost` e `apresentacao`, o Render.
+- O `EXPO_PUBLIC_SENTRY_DSN` não está em nenhum perfil do `eas.json` (o EAS CLI recusa variável vazia): sem ele no ambiente do build, o Sentry fica desligado.
 - Android 8.0 (API 26) mínimo via `expo-build-properties`; `targetSdk`/`compileSdk` são os do SDK Expo. `RECORD_AUDIO` e `SYSTEM_ALERT_WINDOW` bloqueadas.
 
 ### Versionamento
@@ -44,7 +47,7 @@ O `app.config.ts` valida as variáveis com Zod e recusa resolver a configuraçã
 
 ```sh
 cd apps/mobile
-eas build -p android --profile preview          # development | preview | production | production-apk
+eas build -p android --profile apresentacao     # development | preview | apresentacao | production | production-apk
 eas update --channel homologacao --message "Corrige texto da agenda"
 ```
 
@@ -61,8 +64,16 @@ eas update --channel homologacao --message "Corrige texto da agenda"
 | `SENTRY_AUTH_TOKEN`            | segredo do EAS (`eas env:create`)  | upload de source maps no build e no `eas update` |
 | `SENTRY_ORG`, `SENTRY_PROJECT` | variável do EAS (opcional)         | sobrescrevem os padrões do `app.config.ts`       |
 | `EXPO_TOKEN`                   | secret do GitHub                   | builds pela CI, se automatizados                 |
+| `GOOGLE_SERVICES_JSON`         | variável de arquivo do EAS (#96)   | caminho do `google-services.json` (Firebase/FCM) |
 
 Nenhum segredo vai no `eas.json` nem em `EXPO_PUBLIC_*` (`__tests__/eas-json.test.ts` falha se aparecer).
+
+### Firebase e push
+
+O push no Android usa o FCM, que exige o `google-services.json` do projeto Firebase. O arquivo fica fora do Git (`.gitignore` da raiz). O `app.config.ts` só define `android.googleServicesFile` quando `GOOGLE_SERVICES_JSON` existe; sem ela (testes, CI, `config:verificar`) a configuração resolve normalmente, mas o build sai sem Firebase e o aparelho não recebe push.
+
+- **EAS**: a variável de arquivo `GOOGLE_SERVICES_JSON` entrega o caminho do arquivo ao build.
+- **Build local**: coloque o `google-services.json` em `apps/mobile/` e rode `GOOGLE_SERVICES_JSON=./google-services.json pnpm --filter mobile android`.
 
 ## Rotas
 
@@ -76,18 +87,25 @@ Grupos oficiais `(publico)` e `(app)/(abas)` (convenções §3 e §11.1).
 | `/recuperar-senha/codigo`     | `app/(publico)/recuperar-senha/codigo.tsx`     | só sem sessão   |
 | `/recuperar-senha/nova-senha` | `app/(publico)/recuperar-senha/nova-senha.tsx` | só sem sessão   |
 | `/`                           | `app/(app)/(abas)/index.tsx`                   | com sessão      |
-| `/agenda`                     | `app/(app)/(abas)/agenda.tsx`                  | com sessão      |
-| `/times`                      | `app/(app)/(abas)/times.tsx`                   | com sessão      |
+| `/agenda`                     | `app/(app)/(abas)/agenda/index.tsx`            | com sessão      |
+| `/times`                      | `app/(app)/(abas)/times/index.tsx`             | com sessão      |
+| `/times/[timeId]`             | `app/(app)/(abas)/times/[timeId].tsx`          | com sessão      |
 | `/perfil`                     | `app/(app)/(abas)/perfil/index.tsx`            | com sessão      |
 | `/perfil/configuracoes/*`     | `app/(app)/(abas)/perfil/configuracoes/`       | com sessão      |
-| `/painel`                     | `app/(app)/(abas)/painel.tsx`                  | nível ≥ DIRETOR |
+| `/painel`                     | `app/(app)/(abas)/painel/index.tsx`            | nível ≥ DIRETOR |
+| `/painel/*`                   | `app/(app)/(abas)/painel/`                     | nível ≥ DIRETOR |
+| `/eventos/[id]`               | `app/(app)/eventos/[id].tsx`                   | com sessão      |
+| `/noticias`                   | `app/(app)/noticias/index.tsx`                 | com sessão      |
+| `/noticias/[id]`              | `app/(app)/noticias/[id].tsx`                  | com sessão      |
+| `/verificar-email`            | `app/(app)/verificar-email.tsx` (modal)        | com sessão      |
+| `/ativar-notificacoes`        | `app/(app)/ativar-notificacoes.tsx` (modal)    | com sessão      |
 | `/termos`                     | `app/termos.tsx`                               | todos           |
 | `/privacidade`                | `app/privacidade.tsx`                          | todos           |
 | inexistente                   | `app/+not-found.tsx`                           | todos           |
 
 - **Proteção**: `Stack.Protected` no `app/_layout.tsx` (`(app)` com sessão, `(publico)` sem). Sem sessão, qualquer rota protegida cai em `/login`; ao encerrar a sessão, o app volta a `/login`.
 - **Deep link protegido sem sessão**: `app/+native-intent.tsx` guarda o caminho e, depois do login, o layout raiz navega até ele (`src/infra/sessao/destino.ts`).
-- **Aba Painel**: aparece só para `temNivelMinimo(papel, Papel.DIRETOR)` (`useVePainel()`); para os demais fica com `href: null` e `/painel` redireciona ao Início. A ocultação é só visual; quem autoriza é a API.
+- **Aba Painel**: aparece só para `temNivelMinimo(papel, Papel.DIRETOR)` (`useVePainel()`); para os demais fica com `href: null` e `/painel` redireciona ao Início. As telas `/painel/usuarios/*` e `/painel/auditoria/*` exigem nível ≥ PRESIDENTE e redirecionam ao `/painel`. A ocultação é só visual; quem autoriza é a API.
 - **Telas de detalhe** (eventos, notícias...) ficam em `app/(app)/...`, acima das abas. Uma aba pode virar pasta com `_layout.tsx` (Stack) + `index.tsx`; tocar de novo na aba ativa volta à raiz dessa pilha.
 - **Splash**: fica visível até a sessão (SecureStore) e a atlética (cache ou rede, até 3 s) carregarem e o cache offline ser restaurado.
 - **Recuperação de senha** (#62): e-mail → código → nova senha. E-mail e código passam pelo `useRecuperacaoStore` (`src/features/recuperacao-senha`, só em memória), nunca pela URL. Login e cadastro abrem o fluxo com `/recuperar-senha?email=<e-mail>` para a tela vir preenchida. Ao concluir, o app volta a `/login?email=<e-mail>` para o login vir preenchido.
@@ -119,7 +137,7 @@ Tokens ficam **só** no `expo-secure-store` (`auth.accessToken`, `auth.refreshTo
 - `ProvedorTema` define `--cor-primaria`/`--cor-secundaria` (`vars()` do NativeWind) no contêiner raiz. Use as classes `bg-primaria`, `text-secundaria`, `border-primaria/40` etc. A paleta escura fixa (`fundo`, `superficie`, `cartao`, `texto`, `texto-suave`, `borda`, `sucesso`, `alerta`, `erro`) está em `paleta.js` e no `tailwind.config.js`.
 - `corTextoSobre(hex)` devolve `#FFFFFF` ou `#000000` (maior contraste WCAG), para texto sobre a cor primária.
 
-Nada da atlética fica fixo no código (RNF20): `__tests__/sem-nome-fixo.test.ts` falha se `app/` ou `src/` citarem o nome da atlética.
+Nada da atlética fica fixo no código (RNF20): `__tests__/sem-nome-fixo.test.ts` falha se algum arquivo de `apps/mobile` citar o nome da atlética, exceto os de `IGNORADOS` (`node_modules`, `__tests__`, `android`, `ios`, `app.config.ts`, `eas.json` e `google-services.json`).
 
 ## Toasts — `src/components/ui/toast.ts`
 
