@@ -1,6 +1,6 @@
 # Fila (`infra/fila`, pg-boss)
 
-Dono: #86 (convenções §11.6). Consumidores: #87 (`notificacao.enviar-lote`, `notificacao.recibos`, `dispositivos.limpeza`) e #90 (lembretes).
+Dono: #86 (convenções §11.6). Consumidores: #87 (`notificacao.enviar-lote`, `notificacao.recibos`, `dispositivos.limpeza`) e #90 (`notificacao.reconciliar`, `notificacao.lembrete`, `notificacao.confirmacao-pendente`).
 
 ## Versão fixada: `pg-boss@11.1.2`
 
@@ -11,18 +11,27 @@ A v12 é ESM-only e a API compila em CommonJS (`module: Node16`): o `tsc` rejeit
 ```ts
 // filas-dominio.ts
 export interface FilasDominio {
-  'notificacao.lembrete': { atleticaId: string; eventoId: string; horas: number }
+  'notificacao.lembrete': {
+    atleticaId: string
+    eventoId: string
+    horas: number
+    inicioPrevisto: string
+  }
 }
 
-// no onModuleInit do módulo consumidor
-await this.fila.criarFila('notificacao.lembrete', { policy: 'stately', retryLimit: 3 })
+// no onModuleInit do módulo consumidor (LembretesService, #90)
+await this.fila.criarFila('notificacao.lembrete', {
+  policy: 'exclusive',
+  retryLimit: 3,
+  retryBackoff: true,
+})
 await this.fila.trabalhar('notificacao.lembrete', (payload, job) => this.lembrar(payload))
 await this.fila.enviar('notificacao.lembrete', payload, { startAfter, singletonKey: chave })
 ```
 
 - Nomes `dominio.acao-kebab` (convenções §2), até 50 caracteres.
 - `criarFila` antes de `enviar`, `trabalhar` e `agendar` (o pg-boss recusa fila inexistente). É idempotente; a **política não muda** depois de criada (para trocar, crie outra fila), as demais opções são atualizadas a cada subida.
-- `agendar(nome, cron, { tz })` usa `FUSO_PADRAO` (America/Fortaleza) por padrão e grava o cron em `pgboss.schedule`; o pg-boss coordena entre instâncias, um disparo por horário.
+- `agendar(nome, cron, { tz?, payload? })` usa `FUSO_PADRAO` (America/Fortaleza) por padrão, envia `payload` a cada disparo e grava o cron em `pgboss.schedule`; o pg-boss coordena entre instâncias, um disparo por horário.
 
 ## `singletonKey` por política
 

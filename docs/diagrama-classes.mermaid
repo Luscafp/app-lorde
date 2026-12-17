@@ -47,14 +47,16 @@ classDiagram
         +String nome
         +String email
         +String senhaHash
-        +String fotoUrl
+        +String fotoKey
         +Boolean emailVerificado
         +Boolean ativo
         +DateTime criadoEm
+        +DateTime atualizadoEm
         +DateTime excluidoEm
     }
     class Atletica {
         +UUID id
+        +String slug
         +String nome
         +String sigla
         +String curso
@@ -62,8 +64,13 @@ classDiagram
         +String corPrimaria
         +String corSecundaria
         +Boolean usaAplicativo
+        +String contatoEmail
+        +String contatoInstagram
+        +String contatoWhatsapp
+        +DateTime criadoEm
     }
     class VinculoAtletica {
+        +UUID id
         +Papel papel
         +Boolean ativo
         +DateTime criadoEm
@@ -81,8 +88,10 @@ classDiagram
     }
     class DispositivoPush {
         +UUID id
+        +UUID sessaoId
         +String tokenPush
         +String plataforma
+        +DateTime criadoEm
         +DateTime ultimoUsoEm
     }
     class Modalidade {
@@ -98,7 +107,9 @@ classDiagram
         +Boolean ativo
     }
     class MembroTime {
+        +UUID id
         +UUID atleticaId
+        +UUID solicitacaoId
         +DateTime entradaEm
         +DateTime saidaEm
     }
@@ -108,6 +119,7 @@ classDiagram
         +StatusSolicitacao status
         +DateTime criadaEm
         +DateTime avaliadaEm
+        +DateTime canceladaEm
     }
     class Evento {
         +UUID id
@@ -120,41 +132,56 @@ classDiagram
         +Int placarAdversario
         +Resultado resultado
         +String observacoes
+        +UUID criadoPorId
+        +DateTime excluidoEm
     }
     class SerieRecorrencia {
         +UUID id
         +UUID atleticaId
+        +UUID timeId
         +Int[] diasSemana
-        +Time horario
+        +String horario
         +Date dataInicio
         +Date dataFim
+        +String local
+        +String observacoes
+        +UUID criadoPorId
+        +DateTime canceladaEm
     }
+    note for SerieRecorrencia "horario no formato HH:mm, horário local"
     class Participacao {
         +UUID atleticaId
         +Boolean confirmado
         +DateTime respondidoEm
         +Boolean presente
         +DateTime presencaRegistradaEm
+        +UUID presencaRegistradaPorId
     }
     class Noticia {
         +UUID id
         +UUID atleticaId
         +String titulo
         +String conteudo
-        +String imagemCapaUrl
+        +String imagemCapaKey
         +StatusNoticia status
         +DateTime publicadaEm
+        +DateTime excluidoEm
+    }
+    class NoticiaTag {
+        +UUID noticiaId
+        +UUID tagId
     }
     class Tag {
         +UUID id
         +UUID atleticaId
         +String nome
+        +String nomeNormalizado
     }
     class Banner {
         +UUID id
         +UUID atleticaId
         +String titulo
-        +String imagemUrl
+        +String imagemKey
         +String link
         +Int ordem
         +Boolean ativo
@@ -166,26 +193,41 @@ classDiagram
         +String entidade
         +UUID entidadeId
         +Json dados
+        +String requestId
         +DateTime criadoEm
     }
+    class AceiteTermos {
+        +UUID id
+        +String versao
+        +DateTime aceitoEm
+        +String ip
+    }
+    note for AceiteTermos "Entidades técnicas fora do diagrama: Sessao, TentativaAcesso e CodigoVerificacao"
 
     Usuario "1" -- "0..*" VinculoAtletica : participa
     Atletica "1" -- "0..*" VinculoAtletica : membros
     Atletica "1" -- "0..*" Time : possui
-    Usuario "1" -- "1" PreferenciaNotificacao : possui
+    Usuario "1" -- "0..1" PreferenciaNotificacao : possui
     Usuario "1" -- "0..*" DispositivoPush : registra
     Modalidade "1" -- "0..*" Time : agrupa
     Time "0..1" -- "0..1" Usuario : capitao
     Usuario "1" -- "0..*" MembroTime
     Time "1" -- "0..*" MembroTime : elenco
+    SolicitacaoEntrada "0..1" -- "0..1" MembroTime : origina
     Usuario "1" -- "0..*" SolicitacaoEntrada : solicita
     Time "1" -- "0..*" SolicitacaoEntrada : recebe
     Usuario "0..1" -- "0..*" SolicitacaoEntrada : avalia
     Time "1" -- "0..*" Evento : time
     Time "0..1" -- "0..*" Evento : timeAdversario
+    Usuario "1" -- "0..*" Evento : criadoPor
+    Time "1" -- "0..*" SerieRecorrencia : time
+    Usuario "1" -- "0..*" SerieRecorrencia : criadoPor
     SerieRecorrencia "0..1" -- "1..*" Evento : gera
     Evento "1" -- "0..*" Participacao
     Usuario "1" -- "0..*" Participacao
+    Usuario "0..1" -- "0..*" Participacao : presencaRegistradaPor
     Usuario "1" -- "0..*" Noticia : autor
-    Noticia "0..*" -- "0..*" Tag
-    Usuario "1" -- "0..*" RegistroAuditoria : executa
+    Noticia "1" -- "0..*" NoticiaTag
+    Tag "1" -- "0..*" NoticiaTag
+    Usuario "0..1" -- "0..*" RegistroAuditoria : executa
+    Usuario "1" -- "0..*" AceiteTermos : aceita

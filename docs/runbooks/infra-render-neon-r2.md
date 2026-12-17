@@ -21,6 +21,8 @@ backup-db.yml   03:00 diário (prod) / domingo 04:00 (hml): pg_dump → age → 
 restore-test.yml dia 1º 06:00: último backup de prod → Postgres efêmero → consultas de sanidade
 ```
 
+O `restore-test.yml` compara a última migration do backup com o `MIGRATION_ESPERADA`, tirado do commit da última execução bem-sucedida do `deploy-api.yml` na `main`. Essa execução conta como sucesso mesmo quando o job `producao` é pulado (sem `DEPLOY_PRODUCAO_ATIVO`), então o commit pode ser só o de homologação. Se ele trouxer uma migration que produção ainda não tem, rode o workflow manualmente com o input `migration-esperada`.
+
 Hoje só existe o serviço de homologação (`atletica-lorde-api`, `https://atletica-lorde-api.onrender.com`). Produção é criada repetindo as seções 1 e 2 com outro serviço, outro banco e outros segredos.
 
 ## 1. Render e Neon
@@ -38,7 +40,7 @@ Para um serviço criado à mão no painel, confira em _Settings_ os mesmos valor
 
 A URL base do serviço (sem `/api/v1`) vai para a variável `API_URL` do environment do GitHub (seção 2).
 
-**Plano gratuito:** o serviço é suspenso após 15 minutos sem tráfego e leva cerca de um minuto para voltar. Enquanto está suspenso, os lembretes e as notificações agendadas (pg-boss) não disparam. Um monitor de uptime batendo no `/health` a cada poucos minutos (#93) mantém o serviço acordado; produção deve usar um plano pago.
+**Plano gratuito:** o serviço é suspenso após 15 minutos sem tráfego e leva cerca de um minuto para voltar. Enquanto está suspenso, os lembretes e as notificações agendadas (pg-boss) não disparam. Em homologação, um cron job no cron-job.org chama `GET /api/v1/health` a cada 10 minutos e mantém o serviço acordado; produção deve usar um plano pago.
 
 ### 1.2 Variáveis do serviço `api`
 

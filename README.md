@@ -20,7 +20,7 @@ Hoje a organização da atlética é feita por grupos de WhatsApp; o objetivo do
 
 **Autenticação e conta**
 
-- Login, cadastro aberto, logout, recuperação de senha e exclusão de conta
+- Login, cadastro aberto, logout, recuperação de senha, verificação de e-mail por código e exclusão de conta
 
 **Home**
 
@@ -37,6 +37,10 @@ Hoje a organização da atlética é feita por grupos de WhatsApp; o objetivo do
 **Perfil**
 
 - Dados do usuário, estatísticas baseadas em presença registrada, configurações e preferências de notificação
+
+**Notificações push**
+
+- Novos eventos, lembretes, alterações e cancelamentos, resultados, notícias, solicitações, cargos e avisos da diretoria, com preferência por categoria (cargos não têm preferência própria)
 
 **Diretoria**
 
@@ -136,15 +140,17 @@ O workflow `.github/workflows/ci.yml` (GitHub Actions) roda em todo PR para `mai
 | Job         | Verifica                                                                                                                                                                                      | Falha quando                                                         |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | `qualidade` | `pnpm format:check`, `pnpm lint --max-warnings=0`, `pnpm typecheck`, `actionlint` nos workflows, `shellcheck` nos scripts (todos reportam, mesmo que um falhe) e `gitleaks` nos commits do PR | segredo commitado, erro ou aviso de lint/formato/tipo/workflow/shell |
-| `prisma`    | `prisma validate` e `prisma migrate diff --exit-code` contra um banco sombra (pulado enquanto `apps/api/prisma/schema.prisma` não existir, até a #43)                                         | schema alterado sem migration correspondente                         |
-| `api`       | Postgres 16 como serviço, `prisma migrate deploy`, `pnpm --filter api test:cov` (projetos Jest `unit` e `integration`) e resumo da cobertura no job                                           | teste falhando ou cobertura abaixo do limite                         |
-| `mobile`    | Jest do app (`jest-expo`) e `expo-doctor` (só alerta, não bloqueia)                                                                                                                           | teste falhando                                                       |
+| `prisma`    | `prisma validate` e `prisma migrate diff --exit-code` contra um banco sombra                                                                                                                  | schema alterado sem migration correspondente                         |
+| `api`       | Postgres 18 como serviço, `pnpm --filter api test:cov` (projetos Jest `unit` e `integration`; as migrations são aplicadas pelo globalSetup do `integration`) e resumo da cobertura no job     | teste falhando ou cobertura abaixo do limite                         |
+| `mobile`    | Jest do app (`jest-expo`), `config:verificar` (resolve o `app.config.ts` com cada perfil do `eas.json`) e `expo-doctor` (só alerta, não bloqueia)                                             | teste falhando ou perfil do `eas.json` que não resolve               |
 | `shared`    | Jest do `@atletica/shared`                                                                                                                                                                    | teste falhando                                                       |
+| `carga`     | `k6 inspect` do cenário `tests/carga/cenario-atletas.js` (o k6 não roda na CI)                                                                                                                | cenário de carga inválido                                            |
+| `workflows` | `actionlint` nos workflows                                                                                                                                                                    | erro em workflow                                                     |
 | `build`     | `pnpm --filter @atletica/shared build && pnpm --filter api build`                                                                                                                             | build quebrado                                                       |
 
 - **Cobertura (RNF11):** medida só em `apps/api/src/modules/**/*.service.ts`, sobre a soma dos testes unitários e de integração. Cada service precisa de linhas, comandos e funções ≥ 70% e ramos ≥ 60% (`coverageThreshold` em `apps/api/jest.config.js`). O relatório HTML fica no artefato `cobertura-api` da execução. Localmente: `pnpm --filter api test:cov`.
 - **Filtro de caminhos:** todos os jobs sempre rodam e reportam status (inclusive em PR só de `docs/`); quando nada relevante mudou, os passos são pulados e o job passa. Os caminhos de cada job ficam em `.github/filtros-ci.yml` — nunca use `paths` no gatilho do workflow, senão os checks obrigatórios ficam pendentes.
-- **Dependabot** (`.github/dependabot.yml`): PRs semanais de dependências npm (minor e patch agrupados) e das actions. Majors do Expo SDK e do React Native não são propostos (decisão D5, #97).
+- **Dependabot** (`.github/dependabot.yml`): PRs semanais de dependências npm (minor e patch agrupados) e das actions. Majors do Expo SDK e do React Native não são propostos (decisão D5, #97), nem os de `tailwindcss`, `@nestjs/*`, `pg-boss` e `expo-server-sdk`; `react-native-reanimated`, `react-native-worklets`, `@react-native-async-storage/async-storage` e `@react-native-community/netinfo` ficam fora por completo. Motivos e lista exata no `dependabot.yml`.
 - **Template de PR** (`.github/pull_request_template.md`): checklist de issue vinculada, testes 401/403/404, migration, auditoria, eventos de domínio e Swagger.
 
 #### Proteção da `main` (configurada na #91)
@@ -163,6 +169,8 @@ Em _Settings → Branches_ (ou _Rulesets_), para a `main`:
 | `deploy-api.yml`   | push na `main` (e manual), só depois da CI do commit verde  | aciona o _deploy hook_ do Render em homologação e espera o `/health` com o commit; produção só com a variável `DEPLOY_PRODUCAO_ATIVO` e após aprovação no environment `producao`. Migrations no comando de início do serviço (`render.yaml`) |
 | `backup-db.yml`    | diário às 03:00 (produção) e domingo às 04:00 (homologação) | `pg_dump` criptografado com `age` no bucket privado `atletica-backups` do R2 (retenção de 30 dias)                                                                                                                                           |
 | `restore-test.yml` | dia 1º às 06:00 (e manual)                                  | restaura o backup de produção mais recente num Postgres efêmero e roda consultas de sanidade (migration do último deploy de produção)                                                                                                        |
+
+A API de homologação roda no plano gratuito do Render, que suspende o serviço após 15 minutos sem tráfego e, com ele, os jobs do pg-boss (lembretes e notificações agendadas). Para mantê-la acordada, um cron job no cron-job.org chama `GET /api/v1/health` a cada 10 minutos.
 
 A lógica de backup fica em `scripts/backup/` (com teste local em `scripts/backup/README.md`). Provisionamento, variáveis e segredos: `docs/runbooks/infra-render-neon-r2.md`; restauração manual: `docs/runbooks/restauracao-banco.md`; seed de produção: `docs/runbooks/seed-producao.md`.
 
@@ -195,9 +203,9 @@ Para conferir o bundle sem aparelho: `pnpm --filter mobile exec expo export --pl
 
 ## 🗺️ Roadmap de desenvolvimento
 
-1. **MVP (R1):** monorepo, CI, banco (Prisma) a partir do Diagrama de Classes, autenticação JWT, agenda de jogos e treinos, times e solicitações, confirmação de participação, placar, notícias, usuários e cargos
-2. **R2:** notificações push, registro de presença e estatísticas, banners, tags, verificação de e-mail
-3. **R3:** avisos manuais e consulta à auditoria
+1. **MVP (R1)** — entregue: monorepo, CI, banco (Prisma) a partir do Diagrama de Classes, autenticação JWT, agenda de jogos e treinos, times e solicitações, confirmação de participação, placar, notícias, usuários e cargos
+2. **R2** — entregue: notificações push, registro de presença e estatísticas, banners, tags, verificação de e-mail
+3. **R3** — entregue: avisos manuais e consulta à auditoria
 
 ## 🤝 Contribuindo
 

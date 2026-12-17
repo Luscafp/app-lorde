@@ -1,5 +1,7 @@
 # Análise do protótipo × Documento de Requisitos v1.2
 
+> **Histórico.** Baseado na v1.2 do Documento de Requisitos. Onde divergir da versão atual do documento (`docs/Documento_Requisitos-Aplicativo.docx`), prevalece a versão atual.
+
 Revisão do protótipo interativo (`docs/Prototipo interativo app atlética`) contra o Documento de Requisitos v1.2 (29/09/2026) e os diagramas de classes e de casos de uso. O protótipo foi corrigido para seguir o documento; esta nota lista o que estava divergente, o que mudou e o que continua fora do escopo de um protótipo.
 
 ## Resumo

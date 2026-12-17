@@ -171,7 +171,7 @@ jobs:
       - name: Testes
         if: steps.filtro.outputs.mobile == 'true'
         run: pnpm --filter mobile test
-      - name: Configuração dos três ambientes (expo config)
+      - name: Configuração dos perfis do eas.json (expo config)
         if: steps.filtro.outputs.mobile == 'true'
         run: pnpm --filter mobile config:verificar
       # Alerta sobre dependências incompatíveis com o SDK do Expo; não bloqueia o PR.

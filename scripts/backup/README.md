@@ -1,6 +1,6 @@
 # Scripts de backup e restauração (#47)
 
-Usados pelos workflows `backup-db.yml` e `restore-test.yml` e pelo runbook de restauração (`docs/runbooks/restauracao-banco.md`). Precisam de `bash`, `pg_dump`/`pg_restore`/`psql` da mesma major do servidor (16) e `age`.
+Usados pelos workflows `backup-db.yml` e `restore-test.yml` e pelo runbook de restauração (`docs/runbooks/restauracao-banco.md`). Precisam de `bash`, `pg_dump`/`pg_restore`/`psql` da mesma major do servidor e `age`. O Neon e os workflows usam a 18 (`versao-postgres` em `.github/actions/preparar-backup/action.yml`).
 
 | Script            | Faz                                                                                                                                         | Variáveis                                                                                                                                  |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -24,7 +24,7 @@ scripts/backup/sanidade.sh
 3. o backup descriptografado é restaurado num banco vazio e as consultas de sanidade passam;
 4. o backup de um banco vazio (arquivo < 10 kB) termina com código ≠ 0.
 
-Contra o Postgres do compose, com as ferramentas num contêiner (a imagem `postgres:16` já traz o cliente; falta o `age`):
+Contra o Postgres do compose, com as ferramentas num contêiner (a imagem `postgres:16` já traz o cliente; falta o `age`). A 16 abaixo vale só para este teste local, porque o compose ainda usa `postgres:16-alpine`:
 
 ```bash
 pnpm db:up
